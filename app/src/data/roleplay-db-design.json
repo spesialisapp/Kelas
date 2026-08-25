@@ -1,0 +1,87 @@
+[
+  {
+    "id": "db-design-1",
+    "title": "\ud83c\udfaf Bootcamp: Perancangan Basis Data",
+    "content": "# \ud83c\udfaf Bootcamp: Perancangan Basis Data\n\nSelamat datang! Hari ini kita akan belajar bagaimana mendesain database dari nol secara praktis.\n\n### Filosofi Desain\n\nKita tidak akan berfokus pada hafalan teori, melainkan memahami konsep dasarnya. Banyak yang mengira langkah pertama membuat database adalah mengetik kode `CREATE TABLE`.\n\nFaktanya, hal itu adalah langkah yang **salah**.\n\n```text\nDatabase Design =\nMemahami bisnis + Menyusun data + Baru membuat tabel\n```\n\n**SQL itu cuma bahasa. Yang mahal adalah desainnya.** Program yang buruk masih bisa diperbaiki, tetapi database yang salah desainnya akan terus menjadi masalah selama sistem itu hidup."
+  },
+  {
+    "id": "db-design-2",
+    "title": "\ud83d\uddfa Alur Besar Hari Ini",
+    "content": "## \ud83d\uddfa Alur Besar Perancangan Database\n\nDesain tidak dimulai dari mengetik kode SQL, melainkan dari memahami dunia nyata dan kebutuhan sistem.\n\n```text\nMasalah Bisnis\n      \u2502\n      \u25bc\nRequirement (kebutuhan)\n      \u2502\n      \u25bc\nEntity (objek utama)\n      \u2502\n      \u25bc\nRelationship (hubungan)\n      \u2502\n      \u25bc\nERD (gambar)\n      \u2502\n      \u25bc\nNormalisasi (perbaiki)\n      \u2502\n      \u25bc\nRelational Table (tabel jadi)\n      \u2502\n      \u25bc\nSQL siap jalan\n```"
+  },
+  {
+    "id": "db-design-3",
+    "title": "\ud83d\udce6 Materi 1: Requirement Gathering",
+    "content": "## \ud83d\udce6 Materi 1: Requirement Gathering\n\nDesain dimulai dari cerita bisnis. Perhatikan contoh skenario berikut:\n\n```text\nSebuah toko online menjual produk.\nPelanggan bisa membeli banyak produk.\nSatu transaksi terdiri dari beberapa barang.\nProduk mempunyai kategori.\nPembayaran dilakukan melalui transfer.\n```\n\n### Analisis Cerita\nDalam cerita di atas, kita bisa menemukan 3 elemen penting yang akan menjadi struktur data:\n- \ud83d\udfe1 **Orang / Pelaku** \u2192 *Pelanggan, Admin*\n- \ud83d\udfe2 **Benda / Objek** \u2192 *Produk, Kategori*\n- \ud83d\udd35 **Aktivitas / Kejadian** \u2192 *Transaksi, Pembayaran*\n\n> **Poin penting:** Entity (Tabel) itu berasal dari **cerita bisnis**, bukan dari imajinasi. Jika tidak ada di cerita, jangan dimasukkan ke desain."
+  },
+  {
+    "id": "db-design-4",
+    "title": "\ud83e\udde0 Latihan Requirement Gathering",
+    "content": "## \ud83e\udde0 Latihan Cepat: Identifikasi Entity\n\nBaca cerita ini dan tentukan mana yang merupakan Orang, Benda, atau Aktivitas:\n\n```text\nSeorang pasien mendaftar ke klinik.\nDokter memeriksa pasien.\nHasil pemeriksaan dicatat dalam resep.\nObat diberikan oleh apoteker.\n```\n\n### Jawaban Analisis:\n| Entity | Jenis |\n|--------|-------|\n| Pasien | \ud83d\udfe1 Orang |\n| Dokter | \ud83d\udfe1 Orang |\n| Pemeriksaan | \ud83d\udd35 Aktivitas |\n| Resep | \ud83d\udd35 Aktivitas |\n| Obat | \ud83d\udfe2 Benda |\n| Apoteker | \ud83d\udfe1 Orang |"
+  },
+  {
+    "id": "db-design-5",
+    "title": "\ud83d\udce6 Materi 2: Entity & Attribute",
+    "content": "## \ud83d\udce6 Materi 2: Entity & Attribute\n\n### Entity (Objek Utama)\nEntity = **benda penting** dalam sistem yang perlu datanya disimpan. Ciri-cirinya:\n- Berupa **kata benda** (Customer, Product, Order)\n- Punya **data yang perlu disimpan** (nama, alamat, harga)\n- Bisa **dibedakan satu sama lain** (Customer A vs Customer B)\n\n### Attribute (Sifat Entity)\nAttribute = **data yang melekat** pada entity tersebut (kolom pada tabel).\n\nContoh Entity **Mahasiswa** punya attribute:\n```text\nMahasiswa\n\u251c\u2500\u2500 NIM            \u2192 nomor unik mahasiswa\n\u251c\u2500\u2500 Nama           \u2192 nama lengkap\n\u251c\u2500\u2500 Alamat         \u2192 tempat tinggal\n\u251c\u2500\u2500 Tanggal Lahir  \u2192 tanggal lahir\n\u2514\u2500\u2500 No_HP          \u2192 nomor telepon\n```"
+  },
+  {
+    "id": "db-design-6",
+    "title": "\ud83d\udce6 Materi 2: Relationship & Cardinality",
+    "content": "## \ud83d\udce6 Materi 2: Relationship & Cardinality\n\nRelationship = **hubungan** antara satu entity dengan entity lain.\nCardinality = **berapa banyak** jumlah hubungan antara dua entity tersebut.\n\n### 1. One to One (1:1)\n`1 Orang \u2500\u2500 memiliki \u2500\u2500 1 KTP`\nSatu orang cuma punya 1 KTP. Satu KTP cuma milik 1 orang. (Contoh lain: 1 Akun User \u2192 1 Profil Lengkap)\n\n### 2. One to Many (1:N) \n*(Paling sering muncul di database!)*\n`1 Dosen \u2500\u2500 mengajar \u2500\u2500 Banyak Mahasiswa`\nSatu dosen mengajar banyak mahasiswa. Tapi satu mahasiswa bisa punya banyak dosen.\n(Contoh lain: 1 Kategori \u2192 Banyak Produk, 1 Customer \u2192 Banyak Order)"
+  },
+  {
+    "id": "db-design-7",
+    "title": "\ud83d\udce6 Materi 2: Hubungan Many-to-Many",
+    "content": "## \ud83d\udce6 Hubungan Many to Many (M:N)\n\nContoh Kasus:\n`Mahasiswa \u2500\u2500 mengambil \u2500\u2500 Mata Kuliah`\n\n- Satu mahasiswa bisa mengambil **banyak** mata kuliah.\n- Satu mata kuliah bisa diambil oleh **banyak** mahasiswa.\n\nDi database relasional, hubungan M:N **TIDAK BISA** langsung dibuat. Hubungan ini **selalu dipecah menggunakan tabel perantara (junction table)**.\n\n| Mahasiswa | Mata Kuliah | Tabel Perantara (Junction) |\n|-----------|-------------|-----------------|\n| Andi | Basis Data | Andi \u2192 Basis Data |\n| Andi | Aljabar | Andi \u2192 Aljabar |\n| Budi | Basis Data | Budi \u2192 Basis Data |"
+  },
+  {
+    "id": "db-design-8",
+    "title": "\ud83d\udce6 Materi 3: ERD (Entity Relationship Diagram)",
+    "content": "## \ud83d\udce6 Materi 3: ERD (Visualisasi Desain)\n\nSebelum menjadi tabel SQL, kita ubah entity dan relationship menjadi **gambar** (blueprint). Gambaran ERD dasar:\n\n```text\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510          \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502 Customer \u2502\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2502  Order   \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518          \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n     \u2502                      \u2502\n     \u25bc                      \u25bc\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510          \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502 Payment  \u2502          \u2502  Order   \u2502\n\u2502          \u2502          \u2502  Detail  \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518          \u2514\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2518\n                           \u2502\n                           \u25bc\n                      \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                      \u2502 Product  \u2502\n                      \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n```\n\n*ERD memetakan arus data dan ketergantungan antar tabel secara visual agar mudah didiskusikan.*"
+  },
+  {
+    "id": "db-design-9",
+    "title": "\ud83c\udfa8 Tools Pembuatan ERD",
+    "content": "## \ud83c\udfa8 Tools Pembuatan ERD\n\nUntuk menggambar ERD dengan notasi relasi sesungguhnya (seperti notasi *Crow's Foot*), ada banyak perangkat lunak yang bisa digunakan:\n\n| Tool | Kelebihan | Cocok untuk |\n|------|-----------|-------------|\n| **DrawDB** | Gratis, self-hosted, UI intuitif | Praktik kelas hari ini |\n| **DBeaver** | Terintegrasi DB, auto-generate | Reverse engineering DB yang sudah ada |\n| **dbdiagram.io** | Berbasis teks (code-to-diagram) | Pembuatan cepat tanpa drag & drop |\n| **MySQL Workbench** | Forward Engineering lengkap | Export diagram langsung ke MySQL Server |\n| **Draw.io** | Drag & drop bebas | Diagram untuk presentasi umum |"
+  },
+  {
+    "id": "db-design-10",
+    "title": "\ud83c\udfa8 Instalasi DrawDB (Otomatis)",
+    "content": "## \ud83c\udfa8 Instalasi DrawDB (Otomatis)\n\nKita akan menggunakan **DrawDB** (Free & intuitive online database diagram editor) secara lokal di komputer kita.\n\nBuka folder proyek DrawDB yang telah disediakan, lalu gunakan skrip instalasi otomatis:\n\n### \ud83c\udf4e macOS / Linux (Terminal)\n```bash\ncd drawdb-main\nchmod +x install-drawdb.sh\n./install-drawdb.sh\n```\n\n### \ud83e\ude9f Windows (Command Prompt / PowerShell)\nKlik kanan pada file `install-drawdb.bat` lalu pilih **Run as Administrator**.\n\n*Skrip ini akan mengecek Docker, mengunduh file, menjalankannya, dan langsung membuka browser ke **http://localhost:5173** secara otomatis!*"
+  },
+  {
+    "id": "db-design-11",
+    "title": "\ud83c\udfa8 Cara Pakai DrawDB",
+    "content": "## \ud83c\udfa8 Cara Pakai DrawDB\n\nBerikut contekan cepat penggunaan fitur-fitur penting di DrawDB:\n\n| Fitur | Cara |\n|-------|------|\n| **Tambah tabel** | Klik **+ Add table** di panel kiri |\n| **Tambah kolom** | Di dalam kotak tabel, klik **+ Add Column** |\n| **Set Primary Key** | Checklist opsi **PK** pada kolom |\n| **Auto Increment** | Checklist **AI** (biasanya untuk kolom id) |\n| **Buat relasi (FK)** | *Drag & Drop* konektor dari pinggir tabel A ke tabel B |\n| **Generate SQL** | Klik **File \u2192 Export SQL** di menu atas |\n| **Import SQL** | Klik **File \u2192 Import from SQL** |\n| **Undo/Redo** | Tekan `Ctrl+Z` / `Ctrl+Y` |\n| **Zoom / Layout** | Scroll mouse (Zoom) atau klik ikon \ud83d\udd00 di toolbar (Auto Layout) |"
+  },
+  {
+    "id": "db-design-12",
+    "title": "\ud83d\udee0\ufe0f DrawDB Troubleshooting",
+    "content": "## \ud83d\udee0\ufe0f DrawDB Troubleshooting & Commands\n\nJika menemui kendala saat menggunakan DrawDB lokal, berikut beberapa solusinya:\n\n| Masalah | Solusi |\n|---------|--------|\n| Port 5173 dipakai | Ubah port dengan menjalankan `DRAWDDB_PORT=5174 ./install-drawdb.sh` (Mac) atau set env di Windows |\n| Container langsung mati | Cek log dengan `docker logs drawdb` |\n| Tampilan blank/putih | Lakukan Hard refresh: `Ctrl+Shift+R` (Win) atau `Cmd+Shift+R` (Mac) |\n| Data hilang setelah clear browser | Normal. DrawDB menyimpan data di IndexedDB browser Anda. |\n\n**Perintah Docker Berguna (Manual):**\n```bash\ndocker compose down -v     # Hentikan dan hapus data (jika ingin reset)\ndocker compose logs -f     # Lihat aktivitas proses DrawDB\ndocker stats drawdb        # Cek pemakaian RAM/CPU\n```"
+  },
+  {
+    "id": "db-design-13",
+    "title": "\ud83d\udce6 Materi 4: Normalisasi (Level 1)",
+    "content": "## \ud83d\udce6 Materi 4: Normalisasi\n\nNormalisasi = **memperbaiki tabel yang strukturnya kurang baik**. Ciri tabel kurang baik: data redundan, update data sulit, dan ada anomali saat penghapusan.\n\n### UNF (Unnormalized) \u2014 Tabel Awal\n| No_Invoice | Customer | Produk1 | Produk2 | Total |\n|------------|----------|---------|---------|-------|\n| INV-001 | Andi | Buku | Pensil | 15.000 |\n\n*Masalah:* Bagaimana jika pelanggan membeli 100 produk? Apakah kita butuh 100 kolom terpisah?\n\n### 1NF \u2014 Setiap Baris Satu Nilai (Atomic)\nPisahkan data array tersebut ke baris baru:\n| No_Invoice | Customer | Produk | Jumlah |\n|------------|----------|--------|--------|\n| INV-001 | Andi | Buku | 5.000 |\n| INV-001 | Andi | Pensil | 10.000 |\n\n*Masalah Baru:* Nama Customer \"Andi\" berulang-ulang."
+  },
+  {
+    "id": "db-design-14",
+    "title": "\ud83d\udce6 Materi 4: Normalisasi (Level 2 & 3)",
+    "content": "## \ud83d\udce6 Normalisasi Lanjutan\n\n### 2NF \u2014 Pisahkan Data yang Bergantung Sebagian\nData *Customer* dipisah menjadi tabel tersendiri dari data *Invoice*.\n\n**Tabel Customer:**\n| CustomerID | Nama |\n|------------|------|\n| C001 | Andi |\n\n**Tabel Invoice & Produk (Tinggal merujuk ID):**\n| No_Invoice | CustomerID | Produk | Jumlah |\n|------------|------------|--------|--------|\n| INV-001 | C001 | Buku | 5.000 |\n\n### 3NF \u2014 Hapus Dependensi Transitif (Tidak Langsung)\nContoh masalah: Sebuah tabel memiliki kolom `KodePos \u2192 Kota \u2192 Provinsi`.\nSetiap kali KodePos diinput, nama Kota & Provinsi harus diulang lagi.\n**Solusi 3NF:** Pisah menjadi Tabel `Wilayah (KodePos, Kota, Provinsi)`. Di tabel utama (seperti Customer), kita cukup menyimpan `KodePos` saja."
+  },
+  {
+    "id": "db-design-15",
+    "title": "\ud83d\udce6 Materi 5: Primary & Foreign Key",
+    "content": "## \ud83d\udce6 Materi 5: Primary Key, Foreign Key, Constraint\n\n### Primary Key (PK) \nPengenal unik tabel. Syarat utamanya: Unik, Not Null, dan Stabil (tidak berubah).\n- **Natural Key:** NIK, No Invoice (bermakna tetapi berisiko berubah format)\n- **Surrogate Key:** `id INT AUTO_INCREMENT` (Tidak bermakna, tetapi sangat stabil dan cepat - *Best Practice di industri*)\n\n### Foreign Key (FK)\nPenghubung identitas antar tabel. Contoh: Kolom `Order.customer_id` wajib merujuk ke tabel `Customer.id`.\n*Aturan:* Nilai di kolom FK tidak boleh asal tulis; harus merujuk pada data valid di tabel asalnya!\n\n### Constraint (Batasan Data)\n- `NOT NULL`: Kolom wajib diisi\n- `UNIQUE`: Nilai tidak boleh ada duplikat (cocok untuk Email/Username)\n- `DEFAULT`: Nilai bawaan jika kosong"
+  },
+  {
+    "id": "db-design-16",
+    "title": "\ud83d\udce6 Materi 6: Mini Project!",
+    "content": "## \ud83d\udce6 Materi 6: Mini Project Desain\n\nMari praktikkan keseluruhan konsep dari awal hingga akhir.\n\n**Pilihan Skenario Studi Kasus:**\n1. \ud83d\udfe2 **Perpustakaan** (Sistem peminjaman dan denda)\n2. \ud83d\udfe2 **Kantin** (Sistem pemesanan makanan dan pembayaran)\n3. \ud83d\udfe1 **Klinik** (Sistem pendaftaran pasien, dokter, dan resep)\n4. \ud83d\udd34 **Universitas** (Sistem perkuliahan, mata kuliah, dan nilai)\n\n**Instruksi Pengerjaan:**\n1. Tulis Requirement cerita (5-10 baris deskripsi sistem)\n2. Daftarkan Entitas dan Atribut masing-masing entitas\n3. Buka **DrawDB** (http://localhost:5173)\n4. Gambarkan desain ERD lengkap dengan Primary Key, tipe data, dan Relasi (FK)\n5. Gunakan fitur Export untuk me-Generate SQL *blueprint* dari desain tersebut!"
+  },
+  {
+    "id": "db-design-17",
+    "title": "\ud83d\udcd6 Penutup: The Golden Rule",
+    "content": "## \ud83d\udcd6 Penutup & Kesimpulan\n\n### Prinsip Utama yang Harus Diingat\n> **\"Program yang buruk masih bisa diperbaiki dan di-refactor. Namun, database yang salah desainnya akan terus menjadi malapetaka selama sistem itu beroperasi.\"**\n\n### Rangkuman Materi\n\u2705 Requirement Gathering & Identifikasi Objek\n\u2705 Relasi Tabel, Kardinalitas (1:1, 1:N, M:N)\n\u2705 Memecah Redundansi Data Lewat Normalisasi\n\u2705 Menerjemahkan Arsitektur secara Visual (ERD)\n\u2705 Mengekspor Skema Visual Menjadi Kode SQL yang Valid\n\n**Pesan Terakhir:**\nSQL hanyalah bahasa, dan alat pembuat diagram hanyalah *tools*. **Yang paling menentukan adalah kemampuan Anda dalam merancang dan menata struktur datanya secara logis.**"
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "intro",
+    "title": "Intro",
+    "content": "# Panduan Instalasi Oracle Database XE (Express Edition) di Windows\n\nOracle Database Express Edition (XE) adalah versi gratis dari Oracle Database yang ideal untuk belajar, mengembangkan aplikasi, dan berlatih SQL."
+  },
+  {
+    "id": "slide-1",
+    "title": "Daftar Isi",
+    "content": "## Daftar Isi\n\n1. [Prasyarat Sistem](#1-prasyarat-sistem)\n2. [Mengunduh Installer](#2-mengunduh-installer)\n3. [Proses Instalasi](#3-proses-instalasi)\n4. [Konfigurasi Environment Variables](#4-konfigurasi-environment-variables)\n5. [Menghubungkan ke Database Menggunakan SQL*Plus](#5-menghubungkan-ke-database-menggunakan-sqlplus)\n6. [Membuka Kunci User HR (Contoh Schema)](#6-membuka-kunci-user-hr-contoh-schema)\n7. [Menghubungkan Menggunakan DBeaver / SQL Developer](#7-menghubungkan-menggunakan-dbeaver--sql-developer)\n\n---"
+  },
+  {
+    "id": "slide-2",
+    "title": "1. Prasyarat Sistem",
+    "content": "## 1. Prasyarat Sistem\n\nSebelum meng-install Oracle Database XE, pastikan komputer/laptop Windows Anda memenuhi kriteria berikut:\n- **Sistem Operasi**: Windows 10 atau Windows 11 (64-bit).\n- **RAM**: Minimal 2 GB (Sangat disarankan 4 GB atau lebih).\n- **Ruang Penyimpanan (Disk Space)**: Minimal 10 GB ruang kosong pada drive instalasi.\n- **Hak Akses**: Anda harus login sebagai *Administrator* di Windows.\n\n> [!WARNING]\n> Pastikan tidak ada Oracle Database versi lain yang sedang berjalan di komputer Anda untuk menghindari bentrok port (secara *default* Oracle menggunakan port 1521).\n\n---"
+  },
+  {
+    "id": "slide-3",
+    "title": "2. Mengunduh Installer",
+    "content": "## 2. Mengunduh Installer\n\nLangkah pertama adalah mengunduh file *installer* resmi dari website Oracle.\n\n1. Buka browser Anda dan kunjungi halaman download resmi:  \n   [Oracle Database XE Downloads](https://www.oracle.com/database/technologies/xe-downloads.html)\n2. Pilih versi **Oracle Database 21c Express Edition for Windows x64** (atau versi 18c jika 21c tidak tersedia).\n3. Klik tombol **Download**.\n4. Anda akan diminta untuk menyetujui *License Agreement*. Centang kotaknya.\n5. Jika Anda belum login, Anda akan diarahkan ke halaman login Oracle. Silakan buat akun gratis (Oracle Account) jika belum punya, lalu login.\n6. Tunggu hingga proses unduhan (file berformat `.zip`) selesai. Ukurannya sekitar 2 GB.\n\n---"
+  },
+  {
+    "id": "slide-4",
+    "title": "3. Proses Instalasi",
+    "content": "## 3. Proses Instalasi\n\nSetelah file `.zip` berhasil diunduh, ikuti langkah berikut:\n\n1. **Ekstrak File**: Klik kanan pada file `.zip` yang telah diunduh, lalu pilih **Extract All...**. Ekstrak ke folder yang mudah dicari (contoh: `C:\\Downloads\\OracleXE`).\n2. **Jalankan Setup**: Buka folder hasil ekstraksi, cari file bernama `setup.exe`, klik kanan, dan pilih **Run as administrator**.\n3. **Mulai Wizard**: Jendela *InstallShield Wizard* akan muncul. Tunggu proses inisialisasi lalu klik **Next**.\n4. **License Agreement**: Pilih *I accept the terms in the license agreement* lalu klik **Next**.\n5. **Pilih Lokasi Instalasi**: Secara *default*, Oracle akan di-install di `C:\\app\\user\\product\\21c\\`. Anda bisa membiarkannya *default* atau mengubahnya. Klik **Next**.\n6. **Set Password Database**:  \n   Ini adalah langkah **paling penting**. Anda akan diminta memasukkan password untuk user administrator database yaitu **SYS**, **SYSTEM**, dan **PDBADMIN**.  \n   - Ketikkan password yang mudah Anda ingat (contoh: `oracle123`).\n   - Konfirmasi password tersebut.\n   - **CATAT password ini!** Jika lupa, akan sangat sulit untuk me-resetnya.\n   - Klik **Next**.\n7. **Ringkasan & Install**: Tinjau kembali konfigurasi (terutama informasi Port seperti 1521 dan 5500). Klik **Install**.\n8. **Tunggu Proses Selesai**: Proses ini bisa memakan waktu 10-30 menit tergantung kecepatan komputer Anda.\n9. **Selesai**: Jika sudah selesai, akan muncul tulisan *Oracle Database installed successfully*. Klik **Finish**.\n\n---"
+  },
+  {
+    "id": "slide-5",
+    "title": "4. Konfigurasi Environment Variables (Opsional tapi Disarankan)",
+    "content": "## 4. Konfigurasi Environment Variables (Opsional tapi Disarankan)\n\nAgar Anda bisa menjalankan perintah `sqlplus` dari *Command Prompt* di folder mana saja, Anda perlu mengecek *Environment Variables*.\n\n1. Tekan tombol **Windows**, ketik `Environment Variables`, lalu pilih **Edit the system environment variables**.\n2. Klik tombol **Environment Variables...** di pojok kanan bawah.\n3. Pada bagian *System variables*, cari variabel bernama **Path**, klik lalu pilih **Edit**.\n4. Pastikan ada path yang mengarah ke folder instalasi Oracle Anda (biasanya `C:\\app\\user\\product\\21c\\dbhomeXE\\bin`). \n5. Jika belum ada, klik **New** dan tambahkan path tersebut.\n6. Klik **OK** pada semua jendela.\n\n---"
+  },
+  {
+    "id": "slide-6",
+    "title": "5. Menghubungkan ke Database Menggunakan SQL*Plus",
+    "content": "## 5. Menghubungkan ke Database Menggunakan SQL*Plus\n\nMari kita tes apakah database sudah menyala dan bisa diakses menggunakan Command Line Bawaan (SQL*Plus).\n\n1. Buka **Command Prompt (cmd)**.\n2. Ketik perintah berikut:\n   ```bash\n   sqlplus system\n   ```\n3. Tekan **Enter**. Anda akan diminta memasukkan password.\n4. Ketikkan password yang Anda buat pada langkah instalasi tadi (misal: `oracle123`). *Perhatikan bahwa saat Anda mengetik password, kursor tidak akan bergerak (ini adalah fitur keamanan standar).*\n5. Tekan **Enter**.\n6. Jika berhasil, Anda akan melihat tulisan:\n   ```text\n   Connected to:\n   Oracle Database 21c Express Edition ...\n   \n   SQL>\n   ```\n\nSelamat! Oracle Database Anda sudah berjalan.\n\n---"
+  },
+  {
+    "id": "slide-7",
+    "title": "6. Membuka Kunci User HR (Contoh Schema)",
+    "content": "## 6. Membuka Kunci User HR (Contoh Schema)\n\nOracle sering kali menyertakan *schema* (database contoh) bernama **HR** (Human Resources) untuk latihan. Namun, secara default, user ini terkunci (*locked*). Mari kita buka kuncinya.\n\nDi dalam *prompt* `SQL>` yang sedang terbuka, jalankan perintah berikut secara berurutan:\n\n1. Ubah *session* ke Pluggable Database (XEPDB1):\n   ```sql\n   ALTER SESSION SET CONTAINER = XEPDB1;\n   ```\n2. Buka kunci akun HR dan beri password baru (misalnya `hr`):\n   ```sql\n   ALTER USER hr IDENTIFIED BY hr ACCOUNT UNLOCK;\n   ```\n3. Tes koneksi menggunakan user HR:\n   ```sql\n   CONNECT hr/hr@//localhost:1521/XEPDB1\n   ```\n4. Coba jalankan *query* sederhana:\n   ```sql\n   SELECT first_name, last_name FROM employees WHERE ROWNUM <= 5;\n   ```\n\nJika data karyawan muncul, berarti Schema HR sudah siap digunakan!\n\n---"
+  },
+  {
+    "id": "slide-8",
+    "title": "7. Menghubungkan Menggunakan DBeaver / SQL Developer",
+    "content": "## 7. Menghubungkan Menggunakan DBeaver / SQL Developer\n\nLebih nyaman menggunakan antarmuka grafis (GUI) daripada layar hitam? Anda bisa menggunakan **DBeaver** atau **Oracle SQL Developer**.\n\n### Koneksi menggunakan DBeaver:\n1. Buka DBeaver, klik tombol **New Database Connection**.\n2. Pilih **Oracle**.\n3. Masukkan konfigurasi berikut:\n   - **Host**: `localhost`\n   - **Port**: `1521`\n   - **Database/Service Name**: `XEPDB1` (Penting! Gunakan XEPDB1 jika Anda menggunakan Oracle 18c/21c ke atas, BUKAN xe).\n   - **Username**: `system` (atau `hr`)\n   - **Password**: password Anda (contoh `oracle123` atau `hr`)\n4. Klik **Test Connection**. Jika diminta mendownload *driver* (OJDBC), klik OK/Download.\n5. Jika sukses, klik **Finish**.\n\nSekarang Anda sudah memiliki Oracle Database XE yang berjalan penuh di Windows Anda! Selamat bereksplorasi! 🚀"
+  }
+]

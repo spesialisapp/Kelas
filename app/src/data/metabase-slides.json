@@ -1,0 +1,37 @@
+[
+  {
+    "id": "intro",
+    "title": "Intro",
+    "content": "# Panduan Instalasi & Analitik Metabase (Studi Kasus BikeShop)\n\n**Metabase** adalah platform *Business Intelligence* (BI) *open-source* yang sangat mudah digunakan untuk membuat visualisasi data, *dashboard*, dan laporan tanpa harus coding (atau bisa juga menggunakan SQL Native)."
+  },
+  {
+    "id": "slide-1",
+    "title": "Daftar Isi",
+    "content": "## Daftar Isi\n\n1. [Prasyarat & Instalasi Docker](#1-prasyarat--instalasi-docker)\n2. [Akses Metabase & Koneksi Database](#2-akses-metabase--koneksi-database)\n3. [Case 1: Tren Pendapatan Bulanan](#3-case-1-tren-pendapatan-bulanan)\n4. [Case 2: Top 5 Produk Paling Laris](#4-case-2-top-5-produk-paling-laris)\n5. [Case 3: Distribusi Status Pesanan](#5-case-3-distribusi-status-pesanan)\n\n---"
+  },
+  {
+    "id": "slide-2",
+    "title": "1. Prasyarat & Instalasi Docker",
+    "content": "## 1. Prasyarat & Instalasi Docker\n\nMetabase sangat mudah dijalankan menggunakan Docker. Pastikan Docker sudah terinstall di laptop/server Anda.\n\n### Menjalankan Container Metabase\nBuka Terminal / Command Prompt, lalu jalankan perintah berikut:\n\n```bash\ndocker run -d \\\n  --name metabase \\\n  -p 3002:3000 \\\n  -v metabase_data:/metabase-data \\\n  -e MB_DB_TYPE=h2 \\\n  metabase/metabase:v0.50.6\n```\n\n*Penjelasan:*\n- Port `3000` di dalam container akan dipetakan (mapping) ke port `3002` di host/komputer Anda.\n- Volume `metabase_data` memastikan pengaturan dashboard Anda tidak hilang jika container direstart.\n\n---"
+  },
+  {
+    "id": "slide-3",
+    "title": "2. Akses Metabase & Koneksi Database",
+    "content": "## 2. Akses Metabase & Koneksi Database\n\nSetelah container berjalan, ikuti langkah berikut:\n\n### Akses Web UI\n1. Buka browser dan ketik: `http://localhost:3002` (Atau gunakan IP server VPS Anda, contoh: `http://45.127.32.138:3002`).\n2. Buat akun Admin pertama kali.\n\n### Hubungkan ke Database BikeShop\n1. Klik **Admin Settings** (ikon gir) > **Databases** > **Add Database**.\n2. Pilih tipe: **MySQL** (atau PostgreSQL, sesuai database BikeShop Anda).\n3. Isi detail koneksi:\n   - **Host:** `localhost` (atau IP VPS misal `45.127.32.138`)\n   - **Port:** `3308` (sesuaikan port MySQL Anda)\n   - **Database Name:** `bike_shop`\n   - **Username:** `bsuser`\n   - **Password:** `bs1234`\n4. Klik **Save**. Metabase akan langsung memindai (*sync*) seluruh tabel Anda.\n\n---"
+  },
+  {
+    "id": "slide-4",
+    "title": "3. Case 1: Tren Pendapatan Bulanan",
+    "content": "## 3. Case 1: Tren Pendapatan Bulanan\n\n**Tujuan:** Melihat tren penjualan kotor (*Gross Amount*) setiap bulannya untuk mengukur performa bisnis.\n\n### Query SQL (Native):\n```sql\nSELECT \n    DATE_FORMAT(CREATEDAT, '%Y-%m') AS Bulan,\n    SUM(GROSSAMOUNT) AS Total_Pendapatan\nFROM \n    SalesOrders\nGROUP BY \n    DATE_FORMAT(CREATEDAT, '%Y-%m')\nORDER BY \n    Bulan ASC;\n```\n\n> [!TIP]\n> **Rekomendasi Visualisasi: Line Chart / Bar Chart**\n> - **X-Axis:** `Bulan`\n> - **Y-Axis:** `Total_Pendapatan`\n> Grafik garis akan sangat jelas memperlihatkan apakah penjualan BikeShop sedang naik (*uptrend*) atau turun.\n\n---"
+  },
+  {
+    "id": "slide-5",
+    "title": "4. Case 2: Top 5 Produk Paling Laris",
+    "content": "## 4. Case 2: Top 5 Produk Paling Laris\n\n**Tujuan:** Mengetahui produk mana saja yang paling banyak terjual (berdasarkan *Quantity*).\n\n### Query SQL (Native):\n```sql\nSELECT \n    p.PRODUCTID,\n    pt.SHORT_DESCR AS Nama_Produk,\n    SUM(i.QUANTITY) AS Total_Terjual\nFROM \n    SalesOrderItems i\nJOIN \n    Products p ON i.PRODUCTID = p.PRODUCTID\nLEFT JOIN \n    ProductTexts pt ON p.PRODUCTID = pt.PRODUCTID AND pt.LANGUAGE = 'EN'\nGROUP BY \n    p.PRODUCTID, pt.SHORT_DESCR\nORDER BY \n    Total_Terjual DESC\nLIMIT 5;\n```\n\n> [!TIP]\n> **Rekomendasi Visualisasi: Row Chart (Bar Horizontal)**\n> - **Y-Axis:** `Nama_Produk`\n> - **X-Axis:** `Total_Terjual`\n> Diagram batang horizontal sangat cocok untuk menampilkan *Leaderboard* atau peringkat produk dengan teks yang panjang.\n\n---"
+  },
+  {
+    "id": "slide-6",
+    "title": "5. Case 3: Distribusi Status Pesanan",
+    "content": "## 5. Case 3: Distribusi Status Pesanan\n\n**Tujuan:** Mengukur persentase pesanan yang sudah *Closed*, masih *New*, atau *Canceled*.\n\n### Query SQL (Native):\n```sql\nSELECT \n    LIFECYCLESTATUS AS Status_Pesanan,\n    COUNT(SALESORDERID) AS Jumlah_Pesanan\nFROM \n    SalesOrders\nGROUP BY \n    LIFECYCLESTATUS;\n```\n\n> [!TIP]\n> **Rekomendasi Visualisasi: Pie Chart / Donut Chart**\n> - **Dimension:** `Status_Pesanan`\n> - **Measure:** `Jumlah_Pesanan`\n> Visualisasi kue (Pie) sangat sempurna untuk merepresentasikan komposisi/persentase bagian dari sebuah kesatuan (total pesanan)."
+  }
+]

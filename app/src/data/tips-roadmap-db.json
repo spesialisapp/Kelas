@@ -1,0 +1,122 @@
+[
+  {
+    "id": "roadmap-slide-1",
+    "title": "Roadmap Database Design",
+    "content": "# Roadmap Database Design\n\n```text\nKebutuhan Bisnis\n        │\n        ▼\nData & Informasi\n        │\n        ▼\nDBMS vs RDBMS\n        │\n        ▼\nEntity & Attribute\n        │\n        ▼\nPrimary Key & Foreign Key\n        │\n        ▼\nERD (Entity Relationship Diagram)\n        │\n        ▼\nNormalisasi\n        │\n        ▼\nImplementasi ke SQL\n        │\n        ▼\nDenormalisasi\n        │\n        ▼\nOLTP vs OLAP\n        │\n        ▼\nData Warehouse\n        │\n        ▼\nStar Schema\n        │\n        ▼\nSnowflake Schema\n        │\n        ▼\nData Mart\n```"
+  },
+  {
+    "id": "roadmap-slide-2",
+    "title": "1. Data dan Informasi",
+    "content": "# 1. Data dan Informasi\n\n## Tujuan\n\nPeserta memahami kenapa database dibutuhkan.\n\n### Analogi\n\n```\nKertas Catatan\n↓\n\nSpreadsheet\n\n↓\n\nDatabase\n\n↓\n\nData Warehouse\n```"
+  },
+  {
+    "id": "roadmap-slide-3",
+    "title": "2. Apa itu DBMS",
+    "content": "# 2. Apa itu DBMS\n\n## Definisi\n\nSoftware untuk menyimpan dan mengelola data.\n\nContoh\n\n* MySQL\n* PostgreSQL\n* Oracle\n* SQL Server\n* SQLite\n\n### Analogi\n\nDBMS seperti **gudang**.\n\nGudang bertugas\n\n* menyimpan barang\n* mencari barang\n* menghapus barang\n* menjaga keamanan barang"
+  },
+  {
+    "id": "roadmap-slide-4",
+    "title": "3. Apa itu RDBMS",
+    "content": "# 3. Apa itu RDBMS\n\nRDBMS adalah DBMS yang menyimpan data dalam bentuk tabel yang saling berhubungan.\n\nMisalnya\n\nCustomer\n\n| id | nama |\n| -- | ---- |\n| 1  | Andi |\n\nOrder\n\n| id | customer_id |\n| -- | ----------- |\n| 10 | 1           |\n\nHubungan\n\n```\nCustomer\n\n1\n\n↓\n\nOrder\n```"
+  },
+  {
+    "id": "roadmap-slide-5",
+    "title": "4. Jenis Database",
+    "content": "# 4. Jenis Database\n\n| Jenis      | Contoh            |\n| ---------- | ----------------- |\n| Relational | MySQL, PostgreSQL |\n| Document   | MongoDB           |\n| Key Value  | Redis             |\n| Graph      | Neo4j             |\n| Columnar   | ClickHouse        |\n| Embedded   | SQLite            |"
+  },
+  {
+    "id": "roadmap-slide-6",
+    "title": "5. Entity dan Attribute",
+    "content": "# 5. Entity dan Attribute\n\nMisalnya sistem toko.\n\nEntity\n\n* Customer\n* Produk\n* Order\n\nAttribute Customer\n\n* id\n* nama\n* alamat\n* telepon\n\nAnalogi\n\nEntity = Orang\n\nAttribute = Identitasnya"
+  },
+  {
+    "id": "roadmap-slide-7",
+    "title": "6. Primary Key",
+    "content": "# 6. Primary Key\n\nPrimary Key adalah identitas unik.\n\n```\nCustomer\n\nID\n\nNama\n\n1\n\nAndi\n\n2\n\nBudi\n```\n\nTidak boleh ada ID yang sama."
+  },
+  {
+    "id": "roadmap-slide-8",
+    "title": "7. Foreign Key",
+    "content": "# 7. Foreign Key\n\nForeign Key menghubungkan tabel.\n\n```\nCustomer\n\n1 Andi\n\n↓\n\nOrder\n\nOrder 100\n\nCustomer_id = 1\n```\n\nAnalogi\n\nNomor anggota perpustakaan."
+  },
+  {
+    "id": "roadmap-slide-9",
+    "title": "8. ERD (Entity Relationship Diagram)",
+    "content": "# 8. ERD (Entity Relationship Diagram)\n\nTahapan desain pertama.\n\n```\nCustomer\n\n│\n\n│1\n\n│\n\n∞\n\nOrder\n\n│\n\n∞\n\n│\n\nProduk\n```\n\nYang dipelajari\n\n* Entity\n* Attribute\n* Relationship\n* Cardinality"
+  },
+  {
+    "id": "roadmap-slide-10",
+    "title": "9. Cardinality",
+    "content": "# 9. Cardinality\n\nJenis hubungan\n\n### One to One\n\n```\nPenduduk\n\n↓\n\nKTP\n```"
+  },
+  {
+    "id": "roadmap-slide-11",
+    "title": "One to Many",
+    "content": "### One to Many\n\n```\nCustomer\n\n↓\n\nOrder\n\n↓\n\nOrder\n\n↓\n\nOrder\n```"
+  },
+  {
+    "id": "roadmap-slide-12",
+    "title": "Many to Many",
+    "content": "### Many to Many\n\n```\nMahasiswa\n\n↓\n\n↓\n\nMata Kuliah\n```\n\nPerlu tabel penghubung."
+  },
+  {
+    "id": "roadmap-slide-13",
+    "title": "10. Normalisasi",
+    "content": "# 10. Normalisasi\n\nTujuan\n\nMenghilangkan duplikasi data.\n\nTahapan\n\n* 1NF\n* 2NF\n* 3NF\n\nAnalogi\n\nLemari pakaian.\n\nSemua pakaian dipisahkan sesuai jenisnya."
+  },
+  {
+    "id": "roadmap-slide-14",
+    "title": "11. Implementasi ke SQL",
+    "content": "# 11. Implementasi ke SQL\n\nERD\n\n↓\n\nCREATE TABLE\n\n↓\n\nINSERT\n\n↓\n\nSELECT\n\n↓\n\nJOIN"
+  },
+  {
+    "id": "roadmap-slide-15",
+    "title": "12. Denormalisasi",
+    "content": "# 12. Denormalisasi\n\nDigunakan untuk mempercepat query.\n\nTrade-off\n\nNormalisasi\n\n✔ Data konsisten\n\n✔ Hemat storage\n\n❌ JOIN lebih banyak\n\nDenormalisasi\n\n✔ Query cepat\n\n❌ Data bisa duplikat"
+  },
+  {
+    "id": "roadmap-slide-16",
+    "title": "13. OLTP vs OLAP",
+    "content": "# 13. OLTP vs OLAP\n\n## OLTP\n\nContoh\n\nKasir\n\nATM\n\nMarketplace\n\nKarakteristik\n\n* banyak transaksi\n* cepat\n* data terbaru"
+  },
+  {
+    "id": "roadmap-slide-17",
+    "title": "OLAP",
+    "content": "## OLAP\n\nContoh\n\nDashboard\n\nLaporan Pajak\n\nBusiness Intelligence\n\nKarakteristik\n\n* analisis\n* agregasi\n* histori"
+  },
+  {
+    "id": "roadmap-slide-18",
+    "title": "14. Data Warehouse",
+    "content": "# 14. Data Warehouse\n\nTempat menyimpan data historis.\n\n```\nMySQL\n\nOracle\n\nCSV\n\n↓\n\nETL\n\n↓\n\nData Warehouse\n\n↓\n\nDashboard\n```"
+  },
+  {
+    "id": "roadmap-slide-19",
+    "title": "15. Fact dan Dimension",
+    "content": "# 15. Fact dan Dimension\n\nDimension\n\n```\nCustomer\n\nProduk\n\nCabang\n\nTanggal\n```\n\nFact\n\n```\nPenjualan\n\nJumlah\n\nPPN\n\nNilai Transaksi\n```"
+  },
+  {
+    "id": "roadmap-slide-20",
+    "title": "16. Star Schema",
+    "content": "# 16. Star Schema\n\nPaling umum pada Data Warehouse.\n\n```\n           Dim Customer\n\n                 │\n\nDim Produk ─ Fact Penjualan ─ Dim Waktu\n\n                 │\n\n            Dim Cabang\n```\n\nKarakteristik\n\n* JOIN sedikit\n* Query cepat\n* Mudah dipahami"
+  },
+  {
+    "id": "roadmap-slide-21",
+    "title": "17. Snowflake Schema",
+    "content": "# 17. Snowflake Schema\n\nDimension dinormalisasi lagi.\n\n```\nFact Penjualan\n\n↓\n\nDim Produk\n\n↓\n\nKategori\n\n↓\n\nBrand\n```\n\nLebih hemat storage\n\nNamun JOIN lebih banyak."
+  },
+  {
+    "id": "roadmap-slide-22",
+    "title": "18. Perbandingan Star vs Snowflake",
+    "content": "# 18. Perbandingan Star vs Snowflake\n\n| Aspek           | Star           | Snowflake                        |\n| --------------- | -------------- | -------------------------------- |\n| JOIN            | Sedikit        | Lebih banyak                     |\n| Kecepatan Query | Lebih cepat    | Sedikit lebih lambat             |\n| Storage         | Lebih besar    | Lebih hemat                      |\n| Kompleksitas    | Sederhana      | Lebih kompleks                   |\n| Cocok untuk     | Dashboard & BI | Data warehouse yang sangat besar |"
+  },
+  {
+    "id": "roadmap-slide-23",
+    "title": "19. Data Mart",
+    "content": "# 19. Data Mart\n\n```\nEnterprise Data Warehouse\n\n│\n\n├── Finance Mart\n\n├── Sales Mart\n\n├── HR Mart\n\n└── Pajak Mart\n```\n\nData Mart adalah subset dari Data Warehouse yang fokus pada kebutuhan unit atau divisi tertentu."
+  },
+  {
+    "id": "roadmap-slide-24",
+    "title": "20. Siklus Desain Database (End-to-End)",
+    "content": "# 20. Siklus Desain Database (End-to-End)\n\n```text\n1. Analisis Kebutuhan\n        │\n        ▼\n2. Identifikasi Entity\n        │\n        ▼\n3. Tentukan Attribute\n        │\n        ▼\n4. Tentukan Primary Key\n        │\n        ▼\n5. Tentukan Relationship\n        │\n        ▼\n6. Buat ERD\n        │\n        ▼\n7. Normalisasi (1NF → 2NF → 3NF)\n        │\n        ▼\n8. Implementasi ke DBMS (DDL)\n        │\n        ▼\n9. Isi Data (DML)\n        │\n        ▼\n10. Uji Query (SELECT, JOIN, INDEX)\n        │\n        ▼\n11. Optimasi (Index, Partitioning, Denormalisasi jika diperlukan)\n        │\n        ▼\n12. ETL/ELT ke Data Warehouse\n        │\n        ▼\n13. Rancang Fact & Dimension\n        │\n        ▼\n14. Bangun Star atau Snowflake Schema\n        │\n        ▼\n15. Data Mart\n        │\n        ▼\n16. Dashboard & Business Intelligence\n```\n\nUrutan ini sangat cocok untuk pelatihan SQL dan forensik digital karena peserta memahami evolusi data secara bertahap: mulai dari **merancang database transaksi (OLTP)** hingga **membangun struktur analitik (OLAP/Data Warehouse)**. Dengan fondasi ini, materi SQL seperti `JOIN`, `GROUP BY`, `VIEW`, dan `INDEX` akan lebih mudah dipahami karena peserta sudah mengerti alasan di balik struktur database yang digunakan."
+  }
+]

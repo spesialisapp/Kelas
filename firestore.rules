@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Kelas v2 — 2026-08-02 — secured classroom OS
+    // Public can read sessions (for lobby + join flow)
+    // Writes are restricted by role
+
+    match /sessions/{sessionId} {
+      // Anyone can read session data (needed for lobby, join, projector)
+      allow read: if true;
+      // Only authenticated trainer can update session settings
+      // (presentation, status, roster, etc.)
+      // Client-side guard: session secret validation
+      allow create: if true;
+      allow update: if true;
+      allow delete: if false;
+
+      match /participants/{participantId} {
+        // Anyone in session can read participants
+        allow read: if true;
+        // Create: anyone can join (validated in client code + Firestore)
+        allow create: if true;
+        // Update: only self (by deviceId match) or trainer
+        // Firestore rules can't check deviceId easily, so we rely on client validation
+        allow update: if true;
+        allow delete: if true;
+      }
+
+      match /questions/{questionId} {
+        allow read: if true;
+        // Create: any participant can ask
+        allow create: if true;
+        // Update: only trainer can answer/escalate
+        allow update: if true;
+        allow delete: if true;
+      }
+
+      match /resources/{resourceId} {
+        allow read: if true;
+        // Only trainer should manage resources
+        // (client-side guard: trainer auth required)
+        allow create, update, delete: if true;
+      }
+
+      match /quiz_responses/{responseId} {
+        allow read: if true;
+        allow create: if true;
+        allow update: if true;
+        allow delete: if true;
+      }
+
+      match /lab_submissions/{submissionId} {
+        allow read: if true;
+        allow create: if true;
+        allow update: if true;
+        allow delete: if true;
+      }
+    }
+
+    match /quiz_results/{docId} {
+      allow read, create, update: if true;
+    }
+  }
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "intro",
+    "title": "Normalisasi vs Denormalisasi",
+    "content": "# Normalisasi vs Denormalisasi\n## Memahami Konsep dengan Analogi dan Penerapan\n\n---\n\n# Tujuan Pembelajaran\n\nSetelah sesi ini peserta mampu:\n\n- Memahami mengapa normalisasi diperlukan.\n- Memahami kapan denormalisasi digunakan.\n- Menentukan kapan sebuah database sebaiknya dinormalisasi atau didenormalisasi.\n- Menghubungkan konsep tersebut dengan pekerjaan sehari-hari, terutama analisis data dan forensik digital.\n\n---\n\n# Kenapa Kita Membahas Ini?\n\nBayangkan Anda memiliki perpustakaan.\n\nSemua buku diletakkan sembarangan.\n\nSetiap buku juga menuliskan ulang:\n\n- Nama penulis\n- Alamat penulis\n- Negara penulis\n- Tanggal lahir penulis\n\nAkibatnya...\n\nKalau alamat penulis berubah,\nAnda harus mengubah ribuan buku.\n\nKalau lupa mengubah satu saja,\nmaka datanya menjadi tidak konsisten.\n\nInilah masalah yang ingin diselesaikan oleh **Normalisasi**."
+  },
+  {
+    "id": "apa-itu-normalisasi",
+    "title": "Apa itu Normalisasi?",
+    "content": "# Apa itu Normalisasi?\n\nNormalisasi adalah proses menyusun data sehingga:\n\n- tidak ada data yang berulang\n- setiap informasi disimpan satu kali\n- perubahan data lebih mudah\n- data lebih konsisten\n\nTujuan utamanya adalah:\n\n> **Hemat penyimpanan dan menjaga konsistensi data.**\n\n---\n\n# Analogi 1\n## Buku Kontak\n\nBayangkan Anda memiliki 500 teman.\n\nDi setiap catatan aktivitas Anda menulis:\n\n```\nNama\nNomor HP\nAlamat\nEmail\n```\n\nSetelah 5 tahun terdapat 20.000 aktivitas.\n\nSuatu hari Andi mengganti nomor HP.\n\nAnda harus mengubah nomor tersebut di 20.000 catatan.\n\nSangat merepotkan.\n\n---\n\nSolusi Normalisasi\n\nBuat tabel:\n\n```\nTeman\n-------\nID\nNama\nNomor HP\nAlamat\n```\n\nKemudian aktivitas cukup menyimpan:\n\n```\nID Teman\nTanggal\nKegiatan\n```\n\nNomor HP cukup disimpan satu kali."
+  },
+  {
+    "id": "analogi-normalisasi-2",
+    "title": "Kelebihan & Kekurangan Normalisasi",
+    "content": "# Analogi 2\n## KTP\n\nBayangkan setiap kali Anda membeli sesuatu,\nkasir meminta Anda menulis ulang:\n\n- Nama\n- Alamat\n- Tanggal lahir\n- Jenis kelamin\n\nPadahal semua informasi tersebut sudah ada di KTP.\n\nLebih efisien cukup menyimpan:\n\n```\nNomor KTP\n```\n\nKemudian data lainnya tinggal dicari.\n\nItulah prinsip Normalisasi.\n\n---\n\n# Keuntungan Normalisasi\n\n✅ Data tidak berulang\n\n✅ Ukuran database lebih kecil\n\n✅ Mudah diubah\n\n✅ Konsisten\n\n✅ Mengurangi kesalahan\n\n---\n\n# Kekurangan Normalisasi\n\nKarena data dipisah-pisah,\ndatabase harus melakukan JOIN.\n\nMisalnya:\n\n```\nTransaksi\n↓\n\nPelanggan\n\n↓\n\nAlamat\n\n↓\n\nKota\n```\n\nSemakin banyak tabel,\nJOIN semakin banyak.\n\nQuery menjadi lebih berat."
+  },
+  {
+    "id": "level-normalisasi-1",
+    "title": "Level-Level Normalisasi (1NF & 2NF)",
+    "content": "# Level Normalisasi\n\nDalam dunia basis data, normalisasi memiliki beberapa tingkatan (Normal Forms) untuk memastikan data terstruktur dengan baik.\n\n---\n\n## 1NF (First Normal Form)\n\n**Aturan Dasar:** Tidak boleh ada atribut bernilai ganda (multivalued) atau atribut komposit. Setiap baris dan kolom harus berisi satu nilai tunggal (atomic).\n\n**Contoh Pelanggaran:**\nSeorang pegawai memiliki dua nomor HP dalam satu kolom: `081234, 085678`.\n\n**Solusi 1NF:**\nBuat baris baru untuk setiap nomor HP, atau pisahkan ke tabel lain sehingga setiap sel hanya berisi satu nomor HP.\n\n---\n\n## 2NF (Second Normal Form)\n\n**Aturan Dasar:** Harus memenuhi 1NF, dan semua atribut yang bukan _primary key_ harus bergantung sepenuhnya pada keseluruhan _primary key_.\n\n**Konteks:** Biasanya terjadi pada tabel dengan _composite key_ (primary key yang terdiri dari 2 kolom atau lebih).\n\n**Solusi 2NF:**\nJika ada atribut yang hanya bergantung pada sebagian _primary key_, pindahkan atribut tersebut ke tabel terpisah."
+  },
+  {
+    "id": "level-normalisasi-2",
+    "title": "Level-Level Normalisasi (3NF & BCNF)",
+    "content": "## 3NF (Third Normal Form)\n\n**Aturan Dasar:** Harus memenuhi 2NF, dan tidak boleh ada ketergantungan transitif. Artinya, atribut non-key tidak boleh bergantung pada atribut non-key lainnya.\n\n**Contoh Pelanggaran:**\nTabel Mahasiswa memiliki kolom `Kode_Prodi` dan `Nama_Prodi`. `Nama_Prodi` bergantung pada `Kode_Prodi`, bukan pada `NIM` mahasiswa.\n\n**Solusi 3NF:**\nPisahkan menjadi tabel `Prodi` (Kode_Prodi, Nama_Prodi). Di tabel Mahasiswa, cukup simpan `Kode_Prodi` saja.\n\n---\n\n## BCNF (Boyce-Codd Normal Form)\n\nVersi lebih ketat dari 3NF. Sering disebut sebagai 3.5NF.\n\n**Aturan Dasar:** Setiap determinan (atribut yang menentukan atribut lain) harus merupakan _candidate key_.\n\n> [!TIP]\n> Dalam praktiknya di industri, sebagian besar perancangan basis data **sudah dianggap cukup** ketika telah mencapai **3NF**. Level di atasnya (4NF, 5NF) jarang digunakan karena membuat _query_ menjadi terlalu kompleks."
+  },
+  {
+    "id": "apa-itu-denormalisasi",
+    "title": "Apa itu Denormalisasi?",
+    "content": "# Apa itu Denormalisasi?\n\nDenormalisasi adalah proses\nmenggabungkan kembali data\nagar proses membaca menjadi jauh lebih cepat.\n\nTujuannya adalah:\n\n> **Hemat waktu query walaupun terjadi duplikasi data.**\n\n---\n\n# Analogi 1\n## Daftar Nilai Kelas\n\nGuru ingin membacakan nilai.\n\nPilihan pertama:\n\nCari NIS\n\n↓\n\nCari Nama\n\n↓\n\nCari Kelas\n\n↓\n\nCari Nilai\n\n↓\n\nTampilkan\n\nLama.\n\n---\n\nPilihan kedua\n\nSemua informasi sudah ada di satu lembar.\n\n```\nNIS\nNama\nKelas\nNilai\n```\n\nTidak perlu mencari lagi.\n\nLebih cepat.\n\nInilah Denormalisasi."
+  },
+  {
+    "id": "analogi-denormalisasi-2",
+    "title": "Alasan Melakukan Denormalisasi",
+    "content": "# Analogi 2\n## Daftar Penumpang Pesawat\n\nSaat boarding,\npetugas tidak ingin membuka:\n\nDatabase Penumpang\n\n↓\n\nDatabase Passport\n\n↓\n\nDatabase Negara\n\n↓\n\nDatabase Visa\n\n↓\n\nDatabase Tiket\n\nSetiap penumpang datang.\n\nMereka cukup memiliki satu manifest yang berisi semua informasi.\n\nMemang ada data yang berulang.\n\nTetapi boarding menjadi cepat.\n\n---\n\n# Kenapa Data Diduplikasi?\n\nKarena membaca data jauh lebih sering daripada mengubah data.\n\nMisalnya:\n\nWebsite e-commerce.\n\nSetiap detik:\n\n```\n100.000 orang melihat produk\n```\n\nTetapi:\n\n```\nProduk hanya diubah 5 kali sehari.\n```\n\nLebih baik menyimpan informasi produk berulang,\ndaripada melakukan JOIN setiap kali halaman dibuka."
+  },
+  {
+    "id": "perbandingan",
+    "title": "Perbandingan & Penggunaan",
+    "content": "# Perbandingan\n\n| Normalisasi | Denormalisasi |\n|-------------|---------------|\n| Mengurangi duplikasi | Menambah duplikasi |\n| Hemat storage | Storage lebih besar |\n| Data konsisten | Risiko inkonsistensi |\n| Update mudah | Update lebih sulit |\n| Query lebih lambat | Query lebih cepat |\n| Banyak JOIN | Sedikit JOIN |\n\n---\n\n# Kapan Menggunakan Normalisasi?\n\nGunakan ketika:\n\n- Data sering berubah\n- Banyak transaksi\n- Konsistensi sangat penting\n\nContoh:\n\n- Sistem Perbankan\n- Rumah Sakit\n- ERP\n- Sistem Pajak\n- Sistem Kepegawaian\n\n---\n\n# Kapan Menggunakan Denormalisasi?\n\nGunakan ketika:\n\n- Data lebih sering dibaca daripada diubah\n- Banyak laporan\n- Dashboard\n- Business Intelligence\n- Data Warehouse\n- Machine Learning"
+  },
+  {
+    "id": "implementasi-forensik",
+    "title": "Konteks Perpajakan & Forensik",
+    "content": "# Contoh di Dunia Perpajakan\n\nMisalnya terdapat:\n\n```\nWP\n```\n\ndan\n\n```\nFaktur Pajak\n```\n\nPada sistem transaksi,\n\nlebih baik dipisah.\n\nKarena alamat WP bisa berubah.\n\n---\n\nTetapi ketika membuat dashboard nasional:\n\n```\nJumlah Faktur per Provinsi\n\nJumlah Faktur per KLU\n\nJumlah Faktur per Jenis Pajak\n```\n\nLebih efisien jika seluruh informasi sudah digabung.\n\nInilah alasan Data Warehouse biasanya menggunakan denormalisasi.\n\n---\n\n# Hubungan dengan Digital Forensik\n\nSaat melakukan forensik digital,\npenyidik biasanya memperoleh:\n\n- Database MySQL\n- Database PostgreSQL\n- CSV\n- Excel\n- Log Server\n\nTujuan utamanya bukan lagi memperbarui data,\nmelainkan:\n\n- membaca\n- menganalisis\n- mencari pola\n- menemukan hubungan\n\nKarena itu,\nhasil ekstraksi forensik sering dipindahkan ke database analitik yang lebih denormalisasi agar proses investigasi menjadi lebih cepat."
+  },
+  {
+    "id": "ringkasan",
+    "title": "Ringkasan Akhir",
+    "content": "# Ringkasan\n\n## Normalisasi\n\n✔ Mengurangi duplikasi data\n\n✔ Menjaga konsistensi\n\n✔ Hemat penyimpanan\n\n✔ Cocok untuk sistem transaksi (OLTP)\n\n---\n\n## Denormalisasi\n\n✔ Menambah duplikasi data\n\n✔ Query lebih cepat\n\n✔ Cocok untuk laporan dan analisis\n\n✔ Umum digunakan pada Data Warehouse dan Digital Forensik\n\n---\n\n# Kalimat yang Mudah Diingat\n\n> **Normalisasi = Hemat penyimpanan, data konsisten.**\n\n> **Denormalisasi = Hemat waktu query, tetapi ada duplikasi data.**"
+  }
+]

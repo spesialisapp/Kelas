@@ -1,0 +1,227 @@
+[
+  {
+    "id": "duckdb-slide-1",
+    "title": "Roleplay DuckDB — Toko Serba Ada",
+    "content": "# Roleplay DuckDB — Toko Serba Ada\n\nBelajar SQL JOIN, Agregasi, Subquery, CASE WHEN, Window Function, dan CTE\nmenggunakan DuckDB dengan 2 database SQLite."
+  },
+  {
+    "id": "duckdb-slide-2",
+    "title": "📦 Dataset",
+    "content": "## 📦 Dataset\n\n### Database 1: `data/toko.db` (Master Data)\n\n| Tabel | Baris | Deskripsi |\n|-------|-------|-----------|\n| `toko` | 5 | Cabang toko (Jakarta, Bandung, Surabaya, Medan, Yogyakarta) |\n| `kategori` | 10 | Makanan Ringan, Minuman, Sembako, ATK, dll |\n| `produk` | 52 | Chitato, Coca Cola, Sabun, Parasetamol, dll |\n| `pelanggan` | 96 | Budi Santoso, Siti Rahmawati, dll |\n| `supplier` | 15 | PT Indofood, CV Sinar Jaya, dll |\n| `pegawai` | 20 | Kasir, Supervisor, Gudang di 5 toko |"
+  },
+  {
+    "id": "duckdb-slide-3",
+    "title": "Database 2: `data/transaksi.db` (Data Transaksi)",
+    "content": "### Database 2: `data/transaksi.db` (Data Transaksi)\n\n| Tabel | Baris | Deskripsi |\n|-------|-------|-----------|\n| `penjualan` | 600 | Transaksi penjualan (header) |\n| `detail_penjualan` | 1.792 | Item per transaksi |\n| `pembayaran` | 600 | Metode & status pembayaran |\n| `log_aktivitas` | 1.170 | Log aktivitas pegawai |"
+  },
+  {
+    "id": "duckdb-slide-4",
+    "title": "📐 Diagram Relasi",
+    "content": "## 📐 Diagram Relasi\n\n```\ntoko.db                                  transaksi.db\n─────────────────────                    ─────────────────────\ntoko ──── pegawai                        penjualan ──── detail_penjualan\n  │                                       │     │\n  │                                       │     └── referensi id_produk → toko.db.produk\n  │                                       └── referensi id_pelanggan → toko.db.pelanggan\nkategori ──── produk ──── supplier\n                                       pembayaran ──── penjualan\n\npelanggan                                log_aktivitas ──── pegawai\n```"
+  },
+  {
+    "id": "duckdb-slide-5",
+    "title": "🚀 Setup — Tanpa Python, tinggal unzip & pakai",
+    "content": "## 🚀 Setup — Tanpa Python, tinggal unzip & pakai\n\n### 1. Install DuckDB\n\n**Windows (cmd / PowerShell):**\n```bash\n# Buka https://duckdb.org/docs/installation/ → download CLI for Windows\n# Atau pakai winget:\nwinget install DuckDB.cli\n```\n\n**Mac:**\n```bash\nbrew install duckdb\n```"
+  },
+  {
+    "id": "duckdb-slide-6",
+    "title": "2. Download & Unzip",
+    "content": "### 2. Download & Unzip\n\nUnzip folder `duckdb.zip` — langsung dapat 2 database siap pakai:\n\n```\nduckdb/\n├── data/\n│   ├── toko.db          ← Master data (pre-built, 193 data)\n│   └── transaksi.db     ← Transaksi (pre-built, 4.162 data)\n├── README.md            ← Panduan lengkap (file ini)\n├── query_praktik.sql    ← Query siap pakai\n└── setup/\n    ├── setup_database.sql   ← Cara bikin dari 0 (hanya DuckDB)\n    └── setup_databases.py   ← Generator data (perlu Python — opsional)\n```\n\n**Tidak perlu Python. Tidak perlu setup. Buka langsung:**\n```bash\ncd duckdb\nduckdb\n```"
+  },
+  {
+    "id": "duckdb-slide-7",
+    "title": "3. Aktifkan Database",
+    "content": "### 3. Aktifkan Database\n\nDi shell DuckDB, jalankan ini SEKALI:\n\n```sql\nATTACH 'data/toko.db' AS toko (TYPE SQLITE);\nATTACH 'data/transaksi.db' AS transaksi (TYPE SQLITE);\n```\n\nCek koneksi:\n```sql\nSHOW DATABASES;\nSELECT 'toko.db' AS db, COUNT(*) AS tabel FROM toko.toko;\n```"
+  },
+  {
+    "id": "duckdb-slide-8",
+    "title": "4. Mulai Belajar",
+    "content": "### 4. Mulai Belajar\n\n**Via DBeaver (browse data):**  \nBuka DBeaver → Database Navigator → cari `toko.db (Master)` dan `transaksi.db (Transaksi)`  \nKlik 2x → lihat tabel, klik kanan → SQL Editor → tulis query per-database.\n\n**Via DuckDB CLI (query lintas database):**\n```bash\ncd <folder_ini>\nduckdb\n```\nLalu:\n```sql\nATTACH 'data/toko.db' AS toko (TYPE SQLITE);\nATTACH 'data/transaksi.db' AS transaksi (TYPE SQLITE);\n\n-- Contoh: JOIN\nSELECT tk.nama_toko, COUNT(pj.id_penjualan) AS trx\nFROM toko.toko tk LEFT JOIN transaksi.penjualan pj ON tk.id_toko = pj.id_toko\nGROUP BY tk.nama_toko;\n\n-- Contoh: CTE + DENSE_RANK\nWITH belanja AS (\n    SELECT pl.nama, SUM(pj.total) AS total\n    FROM toko.pelanggan pl JOIN transaksi.penjualan pj ON pl.id_pelanggan = pj.id_pelanggan\n    WHERE pj.status = 'SELESAI' GROUP BY pl.id_pelanggan, pl.nama\n)\nSELECT nama, total, DENSE_RANK() OVER (ORDER BY total DESC) AS peringkat\nFROM belanja ORDER BY peringkat LIMIT 5;\n```\n\nAtau pipe file query:\n```bash\nduckdb < query_praktik.sql\n```\n\n> **Catatan:** DuckDB **tidak bisa persist ATTACH**. Setiap kali buka DuckDB, jalankan `ATTACH` dulu.  \n> Alternatif: buat file `start.sql` berisi ATTACH, lalu `duckdb < start.sql` lalu ketik query manual."
+  },
+  {
+    "id": "duckdb-slide-9",
+    "title": "📘 BAGIAN 1: JOIN",
+    "content": "## 📘 BAGIAN 1: JOIN\n\n### 1.1 INNER JOIN — Data yang cocok di kedua tabel\n\nCari detail penjualan lengkap dengan nama produk:\n\n```sql\nSELECT\n    dp.id_penjualan,\n    p.kode_produk,\n    p.nama_produk,\n    dp.qty,\n    dp.harga_satuan,\n    dp.subtotal\nFROM transaksi.detail_penjualan dp\nINNER JOIN toko.produk p ON dp.id_produk = p.id_produk\nWHERE dp.id_penjualan = 1;\n```\n\n**Penjelasan:** INNER JOIN hanya mengembalikan baris yang punya kecocokan di kedua tabel. Produk yang tidak pernah terjual tidak muncul.\n\n<details>\n<summary>📊 Hasil (klik)</summary>\n\n```\n┌───────────────┬──────────────┬──────────────────────┬───────┬───────────────┬──────────┐\n│ id_penjualan  │ kode_produk  │      nama_produk     │ qty   │ harga_satuan  │ subtotal │\n├───────────────┼──────────────┼──────────────────────┼───────┼───────────────┼──────────┤\n│       1       │ BRG-0037     │ Bawang Goreng        │   1   │    46000      │  46000   │\n│       1       │ BRG-0049     │ Case HP Silikon      │   1   │    72000      │  72000   │\n│       1       │ BRG-0031     │ Shampo Sunsilk       │   1   │    42000      │  42000   │\n└───────────────┴──────────────┴──────────────────────┴───────┴───────────────┴──────────┘\n```\n</details>"
+  },
+  {
+    "id": "duckdb-slide-10",
+    "title": "1.2 LEFT JOIN — Semua data kiri + data kanan (N...",
+    "content": "### 1.2 LEFT JOIN — Semua data kiri + data kanan (NULL jika tidak cocok)\n\nTampilkan SEMUA produk, termasuk yang tidak pernah terjual:\n\n```sql\nSELECT\n    p.kode_produk,\n    p.nama_produk,\n    p.harga_jual,\n    COUNT(dp.id_detail) AS kali_terjual,\n    SUM(dp.qty) AS total_qty\nFROM toko.produk p\nLEFT JOIN transaksi.detail_penjualan dp ON p.id_produk = dp.id_produk\nGROUP BY p.id_produk, p.kode_produk, p.nama_produk, p.harga_jual\nORDER BY kali_terjual ASC\nLIMIT 10;\n```\n\n**Penjelasan:** LEFT JOIN memastikan SEMUA produk tetap muncul. Produk yang tidak laku akan punya `kali_terjual = 0`."
+  },
+  {
+    "id": "duckdb-slide-11",
+    "title": "1.3 JOIN 4 Tabel — Lintas Database",
+    "content": "### 1.3 JOIN 4 Tabel — Lintas Database\n\nLaporan penjualan lengkap: toko, pegawai, pelanggan, dan total transaksi:\n\n```sql\nSELECT\n    pj.id_penjualan,\n    tk.nama_toko,\n    pg.nama AS nama_kasir,\n    pl.nama AS nama_pelanggan,\n    pj.tanggal,\n    pj.total\nFROM transaksi.penjualan pj\nJOIN toko.toko tk ON pj.id_toko = tk.id_toko\nJOIN toko.pegawai pg ON pj.id_pegawai = pg.id_pegawai\nJOIN toko.pelanggan pl ON pj.id_pelanggan = pl.id_pelanggan\nORDER BY pj.tanggal DESC\nLIMIT 15;\n```"
+  },
+  {
+    "id": "duckdb-slide-12",
+    "title": "1.4 LEFT JOIN dengan NULL check — Data tanpa re...",
+    "content": "### 1.4 LEFT JOIN dengan NULL check — Data tanpa relasi\n\nCari produk yang TIDAK PERNAH dibeli (tidak ada di detail_penjualan):\n\n```sql\nSELECT\n    p.kode_produk,\n    p.nama_produk,\n    p.harga_jual\nFROM toko.produk p\nLEFT JOIN transaksi.detail_penjualan dp ON p.id_produk = dp.id_produk\nWHERE dp.id_detail IS NULL;\n```\n\n**Penjelasan:** `WHERE dp.id_detail IS NULL` menangkap baris kiri yang tidak punya pasangan di kanan."
+  },
+  {
+    "id": "duckdb-slide-13",
+    "title": "1.5 CROSS JOIN — Semua kemungkinan kombinasi",
+    "content": "### 1.5 CROSS JOIN — Semua kemungkinan kombinasi\n\nBerapa kombinasi toko × kategori? (jarang dipakai, tapi berguna untuk grid/laporan):\n\n```sql\nSELECT\n    tk.nama_toko,\n    k.nama_kategori\nFROM toko.toko tk\nCROSS JOIN toko.kategori k\nORDER BY tk.nama_toko, k.nama_kategori;\n```"
+  },
+  {
+    "id": "duckdb-slide-14",
+    "title": "1.6 JOIN + Agregasi — Total penjualan per toko",
+    "content": "### 1.6 JOIN + Agregasi — Total penjualan per toko\n\n```sql\nSELECT\n    tk.nama_toko,\n    tk.kota,\n    COUNT(pj.id_penjualan) AS jumlah_transaksi,\n    COALESCE(SUM(pj.total), 0) AS total_penjualan,\n    ROUND(AVG(pj.total), 2) AS rata_rata_transaksi\nFROM toko.toko tk\nLEFT JOIN transaksi.penjualan pj ON tk.id_toko = pj.id_toko\nGROUP BY tk.id_toko, tk.nama_toko, tk.kota\nORDER BY total_penjualan DESC;\n```"
+  },
+  {
+    "id": "duckdb-slide-15",
+    "title": "📗 BAGIAN 2: Agregasi & GROUP BY",
+    "content": "## 📗 BAGIAN 2: Agregasi & GROUP BY\n\n### 2.1 COUNT, SUM, AVG, MIN, MAX\n\nStatistik penjualan keseluruhan:\n\n```sql\nSELECT\n    COUNT(*)                    AS total_transaksi,\n    SUM(total)                  AS total_omzet,\n    ROUND(AVG(total), 2)       AS rata_rata_per_transaksi,\n    MIN(total)                  AS transaksi_terkecil,\n    MAX(total)                  AS transaksi_terbesar\nFROM transaksi.penjualan\nWHERE status = 'SELESAI';\n```"
+  },
+  {
+    "id": "duckdb-slide-16",
+    "title": "2.2 GROUP BY + HAVING",
+    "content": "### 2.2 GROUP BY + HAVING\n\nTotal penjualan per pelanggan — hanya yang belanja > 3 kali:\n\n```sql\nSELECT\n    pl.nama,\n    pl.kota,\n    COUNT(pj.id_penjualan) AS jumlah_belanja,\n    SUM(pj.total) AS total_belanja\nFROM toko.pelanggan pl\nJOIN transaksi.penjualan pj ON pl.id_pelanggan = pj.id_pelanggan\nWHERE pj.status = 'SELESAI'\nGROUP BY pl.id_pelanggan, pl.nama, pl.kota\nHAVING COUNT(pj.id_penjualan) > 3\nORDER BY total_belanja DESC;\n```\n\n**Penjelasan:** `WHERE` menyaring SEBELUM agregasi. `HAVING` menyaring SETELAH agregasi. HAVING bisa pakai `COUNT`, `SUM`, `AVG`, dll."
+  },
+  {
+    "id": "duckdb-slide-17",
+    "title": "2.3 Agregasi per Kategori Produk",
+    "content": "### 2.3 Agregasi per Kategori Produk\n\nKategori apa yang paling laku?\n\n```sql\nSELECT\n    k.nama_kategori,\n    k.departemen,\n    COUNT(dp.id_detail) AS item_terjual,\n    SUM(dp.qty) AS total_qty,\n    SUM(dp.subtotal) AS total_penjualan,\n    ROUND(AVG(dp.harga_satuan), 2) AS rata_rata_harga\nFROM toko.kategori k\nJOIN toko.produk p ON k.id_kategori = p.id_kategori\nJOIN transaksi.detail_penjualan dp ON p.id_produk = dp.id_produk\nGROUP BY k.id_kategori, k.nama_kategori, k.departemen\nORDER BY total_penjualan DESC;\n```"
+  },
+  {
+    "id": "duckdb-slide-18",
+    "title": "2.4 Agregasi per Bulan (Trend)",
+    "content": "### 2.4 Agregasi per Bulan (Trend)\n\nTren penjualan bulanan:\n\n```sql\nSELECT\n    STRFTIME('%Y-%m', tanggal) AS bulan,\n    COUNT(*) AS jumlah_transaksi,\n    SUM(total) AS omzet,\n    ROUND(SUM(total) / COUNT(*), 2) AS rata_rata\nFROM transaksi.penjualan\nWHERE status = 'SELESAI'\nGROUP BY STRFTIME('%Y-%m', tanggal)\nORDER BY bulan;\n```"
+  },
+  {
+    "id": "duckdb-slide-19",
+    "title": "2.5 Agregasi per Metode Pembayaran",
+    "content": "### 2.5 Agregasi per Metode Pembayaran\n\nMetode pembayaran favorit pelanggan:\n\n```sql\nSELECT\n    metode,\n    COUNT(*) AS jumlah,\n    SUM(jumlah) AS total_nilai,\n    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS persentase\nFROM transaksi.pembayaran\nWHERE status = 'LUNAS'\nGROUP BY metode\nORDER BY total_nilai DESC;\n```"
+  },
+  {
+    "id": "duckdb-slide-20",
+    "title": "📙 BAGIAN 3: Subquery",
+    "content": "## 📙 BAGIAN 3: Subquery\n\n### 3.1 Scalar Subquery — Satu nilai\n\nTransaksi dengan nilai di atas rata-rata:\n\n```sql\nSELECT\n    id_penjualan,\n    tanggal,\n    total\nFROM transaksi.penjualan\nWHERE total > (\n    SELECT AVG(total) FROM transaksi.penjualan WHERE status = 'SELESAI'\n)\nORDER BY total DESC\nLIMIT 10;\n```"
+  },
+  {
+    "id": "duckdb-slide-21",
+    "title": "3.2 Subquery di FROM (Derived Table)",
+    "content": "### 3.2 Subquery di FROM (Derived Table)\n\nTop 3 produk terlaris:\n\n```sql\nSELECT *\nFROM (\n    SELECT\n        p.kode_produk,\n        p.nama_produk,\n        SUM(dp.qty) AS total_terjual,\n        SUM(dp.subtotal) AS total_pendapatan\n    FROM toko.produk p\n    JOIN transaksi.detail_penjualan dp ON p.id_produk = dp.id_produk\n    GROUP BY p.id_produk, p.kode_produk, p.nama_produk\n) AS sub\nORDER BY total_terjual DESC\nLIMIT 5;\n```"
+  },
+  {
+    "id": "duckdb-slide-22",
+    "title": "3.3 Subquery dengan EXISTS",
+    "content": "### 3.3 Subquery dengan EXISTS\n\nPelanggan yang pernah belanja (tanpa JOIN):\n\n```sql\nSELECT\n    id_pelanggan,\n    nama,\n    kota\nFROM toko.pelanggan pl\nWHERE EXISTS (\n    SELECT 1\n    FROM transaksi.penjualan pj\n    WHERE pj.id_pelanggan = pl.id_pelanggan\n      AND pj.status = 'SELESAI'\n)\nLIMIT 10;\n```"
+  },
+  {
+    "id": "duckdb-slide-23",
+    "title": "3.4 NOT EXISTS — Pelanggan yang BELUM PERNAH be...",
+    "content": "### 3.4 NOT EXISTS — Pelanggan yang BELUM PERNAH belanja\n\n```sql\nSELECT\n    id_pelanggan,\n    nama,\n    kota\nFROM toko.pelanggan pl\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM transaksi.penjualan pj\n    WHERE pj.id_pelanggan = pl.id_pelanggan\n)\nORDER BY nama;\n```"
+  },
+  {
+    "id": "duckdb-slide-24",
+    "title": "3.5 Correlated Subquery — Perbandingan per grup",
+    "content": "### 3.5 Correlated Subquery — Perbandingan per grup\n\nProduk dengan harga_jual di atas rata-rata kategorinya:\n\n```sql\nSELECT\n    p.kode_produk,\n    p.nama_produk,\n    k.nama_kategori,\n    p.harga_jual,\n    ROUND((SELECT AVG(p2.harga_jual)\n           FROM toko.produk p2\n           WHERE p2.id_kategori = p.id_kategori), 2) AS rata_rata_kategori\nFROM toko.produk p\nJOIN toko.kategori k ON p.id_kategori = k.id_kategori\nWHERE p.harga_jual > (\n    SELECT AVG(p3.harga_jual)\n    FROM toko.produk p3\n    WHERE p3.id_kategori = p.id_kategori\n)\nORDER BY k.nama_kategori, p.harga_jual DESC;\n```"
+  },
+  {
+    "id": "duckdb-slide-25",
+    "title": "📕 BAGIAN 4: CASE WHEN",
+    "content": "## 📕 BAGIAN 4: CASE WHEN\n\n### 4.1 CASE WHEN Sederhana — Klasifikasi Harga\n\n```sql\nSELECT\n    kode_produk,\n    nama_produk,\n    harga_jual,\n    CASE\n        WHEN harga_jual < 10000 THEN 'MURAH'\n        WHEN harga_jual < 30000 THEN 'SEDANG'\n        WHEN harga_jual < 60000 THEN 'MAHAL'\n        ELSE 'SANGAT MAHAL'\n    END AS kategori_harga\nFROM toko.produk\nORDER BY harga_jual;\n```"
+  },
+  {
+    "id": "duckdb-slide-26",
+    "title": "4.2 CASE WHEN di Agregasi — Hitung bersyarat",
+    "content": "### 4.2 CASE WHEN di Agregasi — Hitung bersyarat\n\nHitung jumlah penjualan per kategori nilai:\n\n```sql\nSELECT\n    CASE\n        WHEN pj.total < 50000 THEN 'TRANSAKSI KECIL'\n        WHEN pj.total < 200000 THEN 'TRANSAKSI MENENGAH'\n        WHEN pj.total < 500000 THEN 'TRANSAKSI BESAR'\n        ELSE 'TRANSAKSI SUPER'\n    END AS kelompok,\n    COUNT(*) AS jumlah,\n    SUM(pj.total) AS total_nilai,\n    ROUND(AVG(pj.total), 2) AS rata_rata\nFROM transaksi.penjualan pj\nWHERE pj.status = 'SELESAI'\nGROUP BY kelompok\nORDER BY total_nilai DESC;\n```"
+  },
+  {
+    "id": "duckdb-slide-27",
+    "title": "4.3 CASE WHEN untuk Pivot Sederhana",
+    "content": "### 4.3 CASE WHEN untuk Pivot Sederhana\n\nJumlah penjualan per metode bayar per toko:\n\n```sql\nSELECT\n    tk.nama_toko,\n    SUM(CASE WHEN pb.metode = 'TUNAI' THEN 1 ELSE 0 END) AS tunai,\n    SUM(CASE WHEN pb.metode = 'DEBIT' THEN 1 ELSE 0 END) AS debit,\n    SUM(CASE WHEN pb.metode = 'KREDIT' THEN 1 ELSE 0 END) AS kredit,\n    SUM(CASE WHEN pb.metode = 'QRIS' THEN 1 ELSE 0 END) AS qris,\n    COUNT(*) AS total_transaksi\nFROM toko.toko tk\nJOIN transaksi.penjualan pj ON tk.id_toko = pj.id_toko\nJOIN transaksi.pembayaran pb ON pj.id_penjualan = pb.id_penjualan\nGROUP BY tk.id_toko, tk.nama_toko\nORDER BY tk.nama_toko;\n```"
+  },
+  {
+    "id": "duckdb-slide-28",
+    "title": "4.4 CASE WHEN + UPDATE (simulasi)",
+    "content": "### 4.4 CASE WHEN + UPDATE (simulasi)\n\nBeri label loyalitas pelanggan:\n\n```sql\nSELECT\n    pl.nama,\n    COUNT(pj.id_penjualan) AS total_belanja,\n    CASE\n        WHEN COUNT(pj.id_penjualan) >= 10 THEN 'PLATINUM'\n        WHEN COUNT(pj.id_penjualan) >= 5 THEN 'GOLD'\n        WHEN COUNT(pj.id_penjualan) >= 2 THEN 'SILVER'\n        ELSE 'REGULER'\n    END AS level_loyalitas\nFROM toko.pelanggan pl\nLEFT JOIN transaksi.penjualan pj ON pl.id_pelanggan = pj.id_pelanggan\nGROUP BY pl.id_pelanggan, pl.nama\nORDER BY total_belanja DESC\nLIMIT 15;\n```"
+  },
+  {
+    "id": "duckdb-slide-29",
+    "title": "📘 BAGIAN 5: Window Function (DENSE_RANK, ROW_NU...",
+    "content": "## 📘 BAGIAN 5: Window Function (DENSE_RANK, ROW_NUMBER, RANK)\n\n### 5.1 ROW_NUMBER — Nomor urut per grup\n\nProduk termahal per kategori (peringkat unik):\n\n```sql\nSELECT\n    k.nama_kategori,\n    p.kode_produk,\n    p.nama_produk,\n    p.harga_jual,\n    ROW_NUMBER() OVER (\n        PARTITION BY p.id_kategori\n        ORDER BY p.harga_jual DESC\n    ) AS peringkat\nFROM toko.produk p\nJOIN toko.kategori k ON p.id_kategori = k.id_kategori\nORDER BY k.nama_kategori, peringkat;\n```"
+  },
+  {
+    "id": "duckdb-slide-30",
+    "title": "5.2 RANK vs DENSE_RANK — Peringkat dengan nilai...",
+    "content": "### 5.2 RANK vs DENSE_RANK — Peringkat dengan nilai sama\n\nBandingkan RANK dan DENSE_RANK:\n\n```sql\nSELECT\n    k.nama_kategori,\n    p.nama_produk,\n    p.harga_jual,\n    RANK() OVER (ORDER BY p.harga_jual DESC) AS rank_harga,\n    DENSE_RANK() OVER (ORDER BY p.harga_jual DESC) AS dense_rank_harga\nFROM toko.produk p\nJOIN toko.kategori k ON p.id_kategori = k.id_kategori\nORDER BY p.harga_jual DESC\nLIMIT 20;\n```\n\n**Penjelasan:**\n- **RANK** — Jika ada nilai sama, peringkat berikutnya melompat (1,2,2,4)\n- **DENSE_RANK** — Jika ada nilai sama, peringkat berikutnya tetap berurutan (1,2,2,3)"
+  },
+  {
+    "id": "duckdb-slide-31",
+    "title": "5.3 DENSE_RANK — 3 Produk Termahal per Kategori",
+    "content": "### 5.3 DENSE_RANK — 3 Produk Termahal per Kategori\n\nTop 3 produk termahal di setiap kategori:\n\n```sql\nSELECT *\nFROM (\n    SELECT\n        k.nama_kategori,\n        p.kode_produk,\n        p.nama_produk,\n        p.harga_jual,\n        DENSE_RANK() OVER (\n            PARTITION BY p.id_kategori\n            ORDER BY p.harga_jual DESC\n        ) AS peringkat\n    FROM toko.produk p\n    JOIN toko.kategori k ON p.id_kategori = k.id_kategori\n) sub\nWHERE sub.peringkat <= 3\nORDER BY sub.nama_kategori, sub.peringkat;\n```"
+  },
+  {
+    "id": "duckdb-slide-32",
+    "title": "5.4 LAG — Bandingkan dengan baris sebelumnya",
+    "content": "### 5.4 LAG — Bandingkan dengan baris sebelumnya\n\nBandingkan total penjualan antar bulan:\n\n```sql\nWITH bulanan AS (\n    SELECT\n        STRFTIME('%Y-%m', tanggal) AS bulan,\n        SUM(total) AS omzet\n    FROM transaksi.penjualan\n    WHERE status = 'SELESAI'\n    GROUP BY STRFTIME('%Y-%m', tanggal)\n)\nSELECT\n    bulan,\n    omzet,\n    LAG(omzet, 1, 0) OVER (ORDER BY bulan) AS omzet_bulan_sebelumnya,\n    omzet - LAG(omzet, 1, 0) OVER (ORDER BY bulan) AS selisih,\n    ROUND((omzet - LAG(omzet, 1, 0) OVER (ORDER BY bulan)) /\n          NULLIF(LAG(omzet, 1, 0) OVER (ORDER BY bulan), 0) * 100, 1) AS pertumbuhan_persen\nFROM bulanan\nORDER BY bulan;\n```"
+  },
+  {
+    "id": "duckdb-slide-33",
+    "title": "5.5 SUM OVER — Total berjalan (Running Total)",
+    "content": "### 5.5 SUM OVER — Total berjalan (Running Total)\n\nOmzet kumulatif dari waktu ke waktu:\n\n```sql\nSELECT\n    tanggal,\n    total,\n    SUM(total) OVER (ORDER BY tanggal, id_penjualan) AS omzet_kumulatif\nFROM transaksi.penjualan\nWHERE status = 'SELESAI'\nORDER BY tanggal, id_penjualan\nLIMIT 20;\n```"
+  },
+  {
+    "id": "duckdb-slide-34",
+    "title": "5.6 AVG OVER — Rata-rata bergerak",
+    "content": "### 5.6 AVG OVER — Rata-rata bergerak\n\nRata-rata 5 transaksi sebelumnya (moving average):\n\n```sql\nSELECT\n    id_penjualan,\n    tanggal,\n    total,\n    ROUND(AVG(total) OVER (\n        ORDER BY tanggal, id_penjualan\n        ROWS BETWEEN 4 PRECEDING AND CURRENT ROW\n    ), 2) AS moving_avg_5\nFROM transaksi.penjualan\nWHERE status = 'SELESAI'\nORDER BY tanggal, id_penjualan\nLIMIT 15;\n```"
+  },
+  {
+    "id": "duckdb-slide-35",
+    "title": "📓 BAGIAN 6: CTE WITH (Common Table Expression)",
+    "content": "## 📓 BAGIAN 6: CTE WITH (Common Table Expression)\n\n### 6.1 CTE Sederhana — Query yang bisa dibaca\n\nPendapatan per kategori:\n\n```sql\nWITH pendapatan_kategori AS (\n    SELECT\n        k.nama_kategori,\n        SUM(dp.subtotal) AS total_pendapatan,\n        SUM(dp.qty) AS total_terjual\n    FROM toko.kategori k\n    JOIN toko.produk p ON k.id_kategori = p.id_kategori\n    JOIN transaksi.detail_penjualan dp ON p.id_produk = dp.id_produk\n    GROUP BY k.id_kategori, k.nama_kategori\n)\nSELECT\n    nama_kategori,\n    total_pendapatan,\n    total_terjual,\n    ROUND(total_pendapatan / total_terjual, 2) AS rata_rata_harga_per_item\nFROM pendapatan_kategori\nORDER BY total_pendapatan DESC;\n```"
+  },
+  {
+    "id": "duckdb-slide-36",
+    "title": "6.2 Multiple CTE — Lebih dari 1 CTE",
+    "content": "### 6.2 Multiple CTE — Lebih dari 1 CTE\n\nAnalisis lengkap: ringkasan toko + produk terlaris:\n\n```sql\nWITH\nstat_toko AS (\n    SELECT\n        tk.nama_toko,\n        COUNT(pj.id_penjualan) AS transaksi,\n        COALESCE(SUM(pj.total), 0) AS omzet\n    FROM toko.toko tk\n    LEFT JOIN transaksi.penjualan pj ON tk.id_toko = pj.id_toko\n    GROUP BY tk.id_toko, tk.nama_toko\n),\nproduk_terlaris AS (\n    SELECT\n        p.nama_produk,\n        SUM(dp.qty) AS total_terjual\n    FROM toko.produk p\n    JOIN transaksi.detail_penjualan dp ON p.id_produk = dp.id_produk\n    GROUP BY p.id_produk, p.nama_produk\n    ORDER BY total_terjual DESC\n    LIMIT 5\n)\nSELECT 'STAT TOKO' AS bagian, nama_toko, CAST(transaksi AS VARCHAR) AS nilai FROM stat_toko\nUNION ALL\nSELECT 'PRODUK TERLARIS', nama_produk, CAST(total_terjual AS VARCHAR) FROM produk_terlaris;\n```"
+  },
+  {
+    "id": "duckdb-slide-37",
+    "title": "6.3 CTE + JOIN + Window Function — Analisis Kom...",
+    "content": "### 6.3 CTE + JOIN + Window Function — Analisis Kompleks\n\nTop 3 pelanggan terbaik per toko:\n\n```sql\nWITH\nbelanja_pelanggan AS (\n    SELECT\n        pj.id_toko,\n        pj.id_pelanggan,\n        pl.nama AS nama_pelanggan,\n        SUM(pj.total) AS total_belanja,\n        COUNT(pj.id_penjualan) AS jumlah_transaksi\n    FROM transaksi.penjualan pj\n    JOIN toko.pelanggan pl ON pj.id_pelanggan = pl.id_pelanggan\n    WHERE pj.status = 'SELESAI'\n    GROUP BY pj.id_toko, pj.id_pelanggan, pl.nama\n),\nranking_pelanggan AS (\n    SELECT\n        bp.id_toko,\n        tk.nama_toko,\n        bp.nama_pelanggan,\n        bp.total_belanja,\n        bp.jumlah_transaksi,\n        DENSE_RANK() OVER (\n            PARTITION BY bp.id_toko\n            ORDER BY bp.total_belanja DESC\n        ) AS peringkat\n    FROM belanja_pelanggan bp\n    JOIN toko.toko tk ON bp.id_toko = tk.id_toko\n)\nSELECT *\nFROM ranking_pelanggan\nWHERE peringkat <= 3\nORDER BY id_toko, peringkat;\n```"
+  },
+  {
+    "id": "duckdb-slide-38",
+    "title": "6.4 CTE Rekursif — Generate Deret",
+    "content": "### 6.4 CTE Rekursif — Generate Deret\n\nGenerate deret angka 1-10 (contoh CTE rekursif):\n\n```sql\nWITH RECURSIF deret AS (\n    SELECT 1 AS n\n    UNION ALL\n    SELECT n + 1 FROM deret WHERE n < 10\n)\nSELECT n FROM deret;\n```\n\n**Penjelasan:** CTE rekursif punya 2 bagian:\n1. **Anchor** — titik awal (`SELECT 1 AS n`)\n2. **Rekursif** — panggil diri sendiri (`SELECT n + 1 FROM deret WHERE n < 10`)"
+  },
+  {
+    "id": "duckdb-slide-39",
+    "title": "6.5 CTE Rekursif — Generate Kalender",
+    "content": "### 6.5 CTE Rekursif — Generate Kalender\n\nGenerate semua bulan dalam periode:\n\n```sql\nWITH RECURSIF bulan AS (\n    SELECT '2024-01-01' AS tanggal_awal\n    UNION ALL\n    SELECT DATE(tanggal_awal, '+1 month')\n    FROM bulan\n    WHERE tanggal_awal < '2024-12-01'\n)\nSELECT\n    STRFTIME('%Y-%m', tanggal_awal) AS bulan,\n    STRFTIME('%B', tanggal_awal) AS nama_bulan\nFROM bulan\nORDER BY tanggal_awal;\n```"
+  },
+  {
+    "id": "duckdb-slide-40",
+    "title": "📑 BAGIAN 7: Query Gabungan (Semua Materi)",
+    "content": "## 📑 BAGIAN 7: Query Gabungan (Semua Materi)\n\n### 7.1 Laporan Kinerja Toko — CTE + JOIN + CASE + DENSE_RANK\n\n```sql\nWITH\nstat_toko AS (\n    SELECT\n        pj.id_toko,\n        COUNT(pj.id_penjualan) AS transaksi,\n        COALESCE(SUM(pj.total), 0) AS omzet,\n        ROUND(AVG(pj.total), 2) AS rata_rata\n    FROM transaksi.penjualan pj\n    GROUP BY pj.id_toko\n),\nranking_toko AS (\n    SELECT\n        tk.nama_toko,\n        tk.kota,\n        st.transaksi,\n        st.omzet,\n        st.rata_rata,\n        DENSE_RANK() OVER (ORDER BY st.omzet DESC) AS peringkat_omzet,\n        CASE\n            WHEN st.omzet >= 20000000 THEN 'ISTIMEWA'\n            WHEN st.omzet >= 15000000 THEN 'BAIK'\n            WHEN st.omzet >= 10000000 THEN 'CUKUP'\n            ELSE 'KURANG'\n        END AS kategori_kinerja\n    FROM toko.toko tk\n    JOIN stat_toko st ON tk.id_toko = st.id_toko\n)\nSELECT *\nFROM ranking_toko\nORDER BY peringkat_omzet;\n```"
+  },
+  {
+    "id": "duckdb-slide-41",
+    "title": "7.2 Analisis Pembayaran — CTE + Subquery + CASE...",
+    "content": "### 7.2 Analisis Pembayaran — CTE + Subquery + CASE + Pivot\n\n```sql\nWITH\nmetode_by_toko AS (\n    SELECT\n        pj.id_toko,\n        pb.metode,\n        COUNT(*) AS jumlah_penggunaan,\n        SUM(pb.jumlah) AS total_nilai\n    FROM transaksi.pembayaran pb\n    JOIN transaksi.penjualan pj ON pb.id_penjualan = pj.id_penjualan\n    WHERE pb.status = 'LUNAS'\n    GROUP BY pj.id_toko, pb.metode\n),\npivot_metode AS (\n    SELECT\n        id_toko,\n        SUM(CASE WHEN metode = 'TUNAI' THEN jumlah_penggunaan ELSE 0 END) AS tunai,\n        SUM(CASE WHEN metode = 'DEBIT' THEN jumlah_penggunaan ELSE 0 END) AS debit,\n        SUM(CASE WHEN metode = 'KREDIT' THEN jumlah_penggunaan ELSE 0 END) AS kredit,\n        SUM(CASE WHEN metode = 'QRIS' THEN jumlah_penggunaan ELSE 0 END) AS qris\n    FROM metode_by_toko\n    GROUP BY id_toko\n)\nSELECT\n    tk.nama_toko,\n    pm.tunai,\n    pm.debit,\n    pm.kredit,\n    pm.qris,\n    (pm.tunai + pm.debit + pm.kredit + pm.qris) AS total,\n    ROUND(100.0 * pm.tunai / NULLIF((pm.tunai + pm.debit + pm.kredit + pm.qris), 0), 1) AS pct_tunai\nFROM pivot_metode pm\nJOIN toko.toko tk ON pm.id_toko = tk.id_toko\nORDER BY tk.nama_toko;\n```"
+  },
+  {
+    "id": "duckdb-slide-42",
+    "title": "7.3 Deteksi Anomali — Transaksi mencurigakan",
+    "content": "### 7.3 Deteksi Anomali — Transaksi mencurigakan\n\nTransaksi di atas 3× standar deviasi:\n\n```sql\nWITH statistik AS (\n    SELECT\n        AVG(total) AS rata_rata,\n        STDDEV(total) AS std_dev\n    FROM transaksi.penjualan\n    WHERE status = 'SELESAI'\n)\nSELECT\n    pj.id_penjualan,\n    tk.nama_toko,\n    pl.nama AS pelanggan,\n    pj.tanggal,\n    pj.total,\n    ROUND((pj.total - s.rata_rata) / s.std_dev, 2) AS z_score\nFROM transaksi.penjualan pj\nCROSS JOIN statistik s\nJOIN toko.toko tk ON pj.id_toko = tk.id_toko\nJOIN toko.pelanggan pl ON pj.id_pelanggan = pl.id_pelanggan\nWHERE pj.status = 'SELESAI'\n  AND ABS(pj.total - s.rata_rata) > 3 * s.std_dev\nORDER BY pj.total DESC;\n```"
+  },
+  {
+    "id": "duckdb-slide-43",
+    "title": "7.4 Ringkasan Eksekutif — Semua metrik dalam 1 ...",
+    "content": "### 7.4 Ringkasan Eksekutif — Semua metrik dalam 1 query\n\n```sql\nWITH\ntotal_pendapatan AS (\n    SELECT COALESCE(SUM(total), 0) AS total FROM transaksi.penjualan WHERE status = 'SELESAI'\n),\nrata_penjualan AS (\n    SELECT ROUND(AVG(total), 2) AS rata_rata FROM transaksi.penjualan WHERE status = 'SELESAI'\n),\nproduk_laris AS (\n    SELECT p.nama_produk, SUM(dp.qty) AS qty\n    FROM transaksi.detail_penjualan dp JOIN toko.produk p ON dp.id_produk = p.id_produk\n    GROUP BY p.id_produk, p.nama_produk ORDER BY qty DESC LIMIT 3\n),\nkota_aktif AS (\n    SELECT tk.kota, COUNT(*) AS trx\n    FROM transaksi.penjualan pj JOIN toko.toko tk ON pj.id_toko = tk.id_toko\n    GROUP BY tk.kota ORDER BY trx DESC LIMIT 3\n)\nSELECT\n    (SELECT total FROM total_pendapatan) AS total_omzet,\n    (SELECT rata_rata FROM rata_penjualan) AS rata_rata_transaksi,\n    (SELECT STRING_AGG(nama_produk || '(' || qty || ')', ', ') FROM produk_laris) AS produk_terlaris,\n    (SELECT STRING_AGG(kota || '(' || trx || ')', ', ') FROM kota_aktif) AS kota_teraktif;\n```"
+  },
+  {
+    "id": "duckdb-slide-44",
+    "title": "🎯 Cheat Sheet Cepat",
+    "content": "## 🎯 Cheat Sheet Cepat\n\n```\n┌───────────────────────────────────────────────────────────────┐\n│  JOIN                                                         │\n│  INNER JOIN  ↔ Hanya yang cocok di kedua tabel                │\n│  LEFT JOIN   ↔ Semua kiri + kanan (NULL jika tidak cocok)     │\n│  RIGHT JOIN  ↔ Semua kanan + kiri (NULL jika tidak cocok)     │\n│  FULL JOIN   ↔ Semua kiri + kanan                             │\n│  CROSS JOIN  ↔ Semua kemungkinan kombinasi                    │\n├───────────────────────────────────────────────────────────────┤\n│  AGREGASI                                                     │\n│  COUNT(*)    ↔ Hitung baris                                   │\n│  SUM(col)    ↔ Jumlah nilai                                   │\n│  AVG(col)    ↔ Rata-rata                                      │\n│  MIN/MAX     ↔ Nilai terkecil/terbesar                        │\n│  GROUP BY    ↔ Kelompokkan data                                │\n│  HAVING      ↔ Filter SETELAH GROUP BY                        │\n├───────────────────────────────────────────────────────────────┤\n│  SUBQUERY                                                     │\n│  Scalar      ↔ (SELECT AVG(x) FROM ...) — 1 nilai             │\n│  Derived Table ↔ FROM (SELECT ...) AS sub                     │\n│  EXISTS      ↔ WHERE EXISTS (SELECT 1 FROM ...)               │\n│  Correlated  ↔ Subquery yang referensi kolom query luar        │\n├───────────────────────────────────────────────────────────────┤\n│  CASE WHEN                                                   │\n│  CASE WHEN kondisi THEN nilai ELSE default END                │\n│  Bisa di SELECT, WHERE, GROUP BY, ORDER BY                   │\n├───────────────────────────────────────────────────────────────┤\n│  WINDOW FUNCTION                                              │\n│  ROW_NUMBER() ↔ Nomor urut unik per partisi                   │\n│  RANK()       ↔ Peringkat (lompat jika seri)                  │\n│  DENSE_RANK() ↔ Peringkat (tanpa lompat)                      │\n│  LAG(col, n)  ↔ Ambil nilai n baris sebelumnya                │\n│  SUM/AVG OVER ↔ Total/rata-rata berjalan                      │\n│  PARTITION BY ↔ Kelompok dalam window                         │\n├───────────────────────────────────────────────────────────────┤\n│  CTE WITH                                                     │\n│  WITH nama AS (SELECT ...) SELECT ... FROM nama               │\n│  WITH a AS (...), b AS (...) SELECT ... FROM a JOIN b          │\n│  WITH RECURSIVE — untuk data hierarki / deret                 │\n└───────────────────────────────────────────────────────────────┘\n```"
+  },
+  {
+    "id": "duckdb-slide-45",
+    "title": "🔗 Referensi",
+    "content": "## 🔗 Referensi\n\n- DuckDB SQL Reference: https://duckdb.org/docs/sql/introduction\n- ATTACH syntax: https://duckdb.org/docs/sql/statements/attach"
+  }
+]
