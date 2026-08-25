@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎓 Kelas
+# Kelas
 
 ### AI Classroom Operating System
 
@@ -12,13 +12,13 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss)](https://tailwindcss.com)
 [![Firebase](https://img.shields.io/badge/Firebase-FFCA28?logo=firebase)](https://firebase.google.com)
 
-[Live Demo](https://kelas.spesialis.app) · [Report Bug](https://github.com/YOUR_USERNAME/Kelas/issues) · [Request Feature](https://github.com/YOUR_USERNAME/Kelas/issues)
+[Live Demo](https://kelas.spesialis.app) · [Report Bug](https://github.com/spesialisapp/Kelas/issues) · [Request Feature](https://github.com/spesialisapp/Kelas/issues)
 
 </div>
 
 ---
 
-## 📸 Preview
+## Preview
 
 ### Homepage
 ![Homepage](docs/screenshots/homepage.png)
@@ -39,46 +39,46 @@
 ![Hands-On](docs/screenshots/trainer-handson.png)
 
 ### Participant Join — Mobile View
-![Participant Join](docs/screenshots/participant-join.png)
+![Participant Join](docs/screenshots/participant-join-view.png)
 
 ---
 
-## 🤔 Apa itu Kelas?
+## Apa itu Kelas?
 
 Bayangkan Anda seorang trainer mengajar di depan 30 orang — sendirian. Tidak ada asisten. Tidak ada operator. Hanya Anda, slide presentasi, dan 30 mata yang menatap layar proyektor.
 
 **Kelas** mengubah pengalaman itu. Dengan satu browser, trainer memiliki:
 
-- 🎯 **Peta kelas real-time** — lihat siapa yang aktif, butuh bantuan, atau sudah selesai
-- 📊 **Dashboard monitoring** — progress setiap peserta, pertanyaan masuk, checklist terjawab
-- 🖥️ **Sinkronisasi slide** — satu klik, semua layar peserta berpindah bersamaan
-- ❓ **Q&A real-time** — peserta bertanya, trainer jawab, semua tercatat
-- 📋 **Checklist otomatis** — tugaskan task, lihat progress per peserta
-- 🎮 **Roleplay interaktif** — modul hands-on SQL, Docker, Neo4j, Oracle, dan lainnya
-- 🧪 **Quiz & Lab** — uji pemahaman peserta langsung dari dashboard
+- **Peta kelas real-time** — lihat siapa yang aktif, butuh bantuan, atau sudah selesai
+- **Dashboard monitoring** — progress setiap peserta, pertanyaan masuk, checklist terjawab
+- **Sinkronisasi slide** — satu klik, semua layar peserta berpindah bersamaan
+- **Q&A real-time** — peserta bertanya, trainer jawab, semua tercatat
+- **Checklist otomatis** — tugaskan task, lihat progress per peserta
+- **Roleplay interaktif** — modul hands-on SQL, Docker, Neo4j, Oracle, dan lainnya
+- **Quiz & Lab** — uji pemahaman peserta langsung dari dashboard
 
-> *"Seorang trainer mengajar sendirian, tapi terasa seperti punya 5 asisten."*
+> "Seorang trainer mengajar sendirian, tapi terasa seperti punya 5 asisten."
 
 ---
 
-## ✨ Fitur Utama
+## Fitur Utama
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| 🔐 **Zero Login** | Tidak perlu akun, langsung pakai. Password trainer di-hash SHA-256 |
-| 📱 **Mobile First** | Peserta cukup pakai HP — join via link atau kode |
-| 🖥️ **Desktop Optimized** | Trainer pakai laptop/proyektor, full-screen dashboard |
-| ⚡ **Real-time Sync** | Firestore snapshot listener — semua terupdate instan |
-| 🗺️ **Seat Map** | Visualisasi peta kelas dengan status berwarna (hijau/kuning/merah) |
-| 📊 **Progress Tracking** | Per peserta, per item checklist, completion percentage |
-| 🎬 **Presenter Mode** | Slide sync ke proyektor tanpa kontrol dashboard |
-| 🎮 **Hands-On Modules** | SQL, Docker, Neo4j, Oracle, Metabase — siap pakai |
-| 🧪 **Quiz System** | Auto-grading, real-time scoreboard |
-| 🔒 **Roster-Locked Join** | Peserta harus pilih dari daftar, 1 nama = 1 device |
+| **Zero Login** | Tidak perlu akun, langsung pakai. Password trainer di-hash SHA-256 |
+| **Mobile First** | Peserta cukup pakai HP — join via link atau kode |
+| **Desktop Optimized** | Trainer pakai laptop/proyektor, full-screen dashboard |
+| **Real-time Sync** | Firestore snapshot listener — semua terupdate instan |
+| **Seat Map** | Visualisasi peta kelas dengan status berwarna (hijau/kuning/merah) |
+| **Progress Tracking** | Per peserta, per item checklist, completion percentage |
+| **Presenter Mode** | Slide sync ke proyektor tanpa kontrol dashboard |
+| **Hands-On Modules** | SQL, Docker, Neo4j, Oracle, Metabase — siap pakai |
+| **Quiz System** | Auto-grading, real-time scoreboard |
+| **Roster-Locked Join** | Peserta harus pilih dari daftar, 1 nama = 1 device |
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
@@ -91,7 +91,7 @@ Bayangkan Anda seorang trainer mengajar di depan 30 orang — sendirian. Tidak a
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
@@ -102,7 +102,7 @@ Bayangkan Anda seorang trainer mengajar di depan 30 orang — sendirian. Tidak a
 
 ```bash
 # Clone the repo
-git clone https://github.com/YOUR_USERNAME/Kelas.git
+git clone https://github.com/spesialisapp/Kelas.git
 cd Kelas
 
 # Install dependencies
@@ -151,7 +151,7 @@ firebase deploy --only hosting
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 Kelas/
@@ -175,7 +175,7 @@ Kelas/
 
 ---
 
-## 🎯 Routes
+## Routes
 
 | Route | View | Description |
 |-------|------|-------------|
@@ -187,7 +187,7 @@ Kelas/
 
 ---
 
-## 🔒 Security
+## Security
 
 - **SHA-256 Password Hashing** — Password trainer di-hash sebelum disimpan di Firestore
 - **Roster-Locked Join** — Peserta harus pilih dari daftar yang sudah di-import
@@ -196,23 +196,23 @@ Kelas/
 
 ---
 
-## 🎮 Hands-On Modules
+## Hands-On Modules
 
 Kelas dilengkapi dengan modul hands-on siap pakai:
 
 | Module | Description |
 |--------|-------------|
-| 🐍 SQL BikeShop | SQL fundamentals dengan database BikeShop |
-| 🐳 Docker Forensik | Akuisisi forensik Docker containers |
-| 🔗 Neo4j Graph DB | Graph database querying |
-| ☕ Oracle XE | Instalasi dan HR Schema |
-| 📊 Metabase | Business intelligence dashboard |
-| 🎭 Roleplay Games | 6 modul interaktif (Docker, Audit, DB Design, Oracle, DuckDB, PT Denmas) |
-| 💡 Tips & Trik | Roadmap DB, Normalization, SQL Dialects |
+| SQL BikeShop | SQL fundamentals dengan database BikeShop |
+| Docker Forensik | Akuisisi forensik Docker containers |
+| Neo4j Graph DB | Graph database querying |
+| Oracle XE | Instalasi dan HR Schema |
+| Metabase | Business intelligence dashboard |
+| Roleplay Games | 6 modul interaktif (Docker, Audit, DB Design, Oracle, DuckDB, PT Denmas) |
+| Tips & Trik | Roadmap DB, Normalization, SQL Dialects |
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
@@ -224,7 +224,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ---
 
-## 📄 License
+## License
 
 Distributed under the MIT License. See `LICENSE` for more information.
 
@@ -232,9 +232,6 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 <div align="center">
 
-**Built with ❤️ for trainers who teach alone but dream of having 5 assistants.**
-
-[![Twitter](https://img.shields.io/badge/Twitter-1DA1F2?style=for-the-badge&logo=twitter&logoColor=white)](https://twitter.com/YOUR_HANDLE)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/YOUR_USERNAME)
+**Built with care for trainers who teach alone but dream of having 5 assistants.**
 
 </div>
